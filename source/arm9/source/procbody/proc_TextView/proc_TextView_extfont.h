@@ -126,7 +126,7 @@ static void ExtFont_LoadBody(void)
     FAT2_fclose(pf);
 }
 
-void ExtFont_DrawFont1bpp16pix(const u8 *pBulkData,u16 *pbuf,u32 Height,u32 TextColor)
+__attribute__((naked,noinline)) void ExtFont_DrawFont1bpp16pix(const u8 *pBulkData,u16 *pbuf,u32 Height,u32 TextColor)
 {
 	asm volatile (
 	"ScreenWidth = 256 \n\t"
@@ -182,11 +182,11 @@ void ExtFont_DrawFont1bpp16pix(const u8 *pBulkData,u16 *pbuf,u32 Height,u32 Text
 	" \n\t"
 	"ldmfd sp!, {pc} \n\t"
 	".ltorg"
-	:::"memory"
+	
 	);
 }
 
-void ExtFont_DrawFont1bpp16pix_fast(const u8 *pBulkData,u16 *pbuf,u32 Height,u32 TextColor)
+__attribute__((naked,noinline)) void ExtFont_DrawFont1bpp16pix_fast(const u8 *pBulkData,u16 *pbuf,u32 Height,u32 TextColor)
 {
 	asm volatile (
 	"ScreenWidth = 256 \n\t"
@@ -277,7 +277,7 @@ void ExtFont_DrawFont1bpp16pix_fast(const u8 *pBulkData,u16 *pbuf,u32 Height,u32
 	" \n\t"
 	"ldmfd sp!, {pc} \n\t"
 	".ltorg"
-	:::"memory"
+	
 	);
 }
 

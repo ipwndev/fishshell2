@@ -122,7 +122,7 @@ CODE_IN_ITCM_MemTool void MemCopy16CPU(const void *src,void *dst,u32 len)
   }
 }
 
-CODE_IN_ITCM_MemTool void MemCopy32CPU(const void *src,void *dst,u32 len)
+__attribute__((naked,noinline)) CODE_IN_ITCM_MemTool void MemCopy32CPU(const void *src,void *dst,u32 len)
 #ifdef MEMTOOL32_C
 {MEMCHK_COPY(3,src,dst,len);
   
@@ -170,7 +170,7 @@ CODE_IN_ITCM_MemTool void MemCopy32CPU(const void *src,void *dst,u32 len)
 	"c32setend: \n\t"
 	"ldmfd sp!,{r4,r5,r6,r7,r8,r9,r10} \n\t"
 	"bx lr       \n\t"
-	:::"memory"
+	
 	);
 }
 #endif
@@ -199,7 +199,7 @@ CODE_IN_ITCM_MemTool void MemSet16CPU(u16 v,void *dst,u32 len)
   }
 }
 
-CODE_IN_ITCM_MemTool void MemSet32CPU(u32 v,void *dst,u32 len)
+__attribute__((naked,noinline)) CODE_IN_ITCM_MemTool void MemSet32CPU(u32 v,void *dst,u32 len)
 #ifdef MEMTOOL32_C
 {MEMCHK_SET(3,v,dst,len);
   len>>=2;
@@ -251,7 +251,7 @@ CODE_IN_ITCM_MemTool void MemSet32CPU(u32 v,void *dst,u32 len)
 	"s32setend: \n\t"
 	"ldmfd sp!,{r4,r5,r6,r7,r8,r9} \n\t"
 	"bx lr       \n\t"
-	:::"memory"
+	
 	);
 }
 #endif
@@ -553,11 +553,16 @@ void PrintFreeMem(void)
 u32 GetMaxMemoryBlockSize(void)
 {
   const u32 FreeMemSeg=64*1024;
+  // calico port: only accept a block that lies inside physical RAM
+  // (DS: 4MB minus the ARM7's area mirrored at 0x23CC000; DSi: 16MB).
+  const u32 ramend=isDSiMode()?0x02FCC000:0x023CC000;
   for(u32 i=4*1024*1024;i!=FreeMemSeg;i-=FreeMemSeg){
     void *ptr=malloc(i+(8*2));
     if(ptr!=NULL){
+      u32 adr=(u32)ptr;
+      bool inside=(adr+i+(8*2))<=ramend;
       free(ptr); ptr=NULL;
-      return(i);
+      if(inside) return(i);
     }
   }
   

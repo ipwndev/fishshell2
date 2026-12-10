@@ -84,6 +84,7 @@ DATA_IN_IWRAM_MainPass void extmem_Init(void)
   }
   
   if(GlobalINI.System.UseGBACartForSwapMemory==false) return;
+  if(g_GbaSlotOpen==false) return; // DSi mode / slot owned by ARM7 (calico)
   
   u32 RawMem_MaxSizeByte=GetMaxSizeByte(extmem_RawMem_Start());
   _consolePrintf("RawMem:%d, ",RawMem_MaxSizeByte);

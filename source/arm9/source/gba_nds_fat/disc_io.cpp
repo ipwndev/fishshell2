@@ -32,12 +32,18 @@
 #include "unicode.h"
 #include "memtool.h"
 #include "dllsound.h"
+#include <string.h>
 
-// Include known io-interfaces:
-#include <nds/arm9/dldi.h>
+// libnds 2 / calico port:
+// All storage now goes through calico's block device layer. DLDI drivers run
+// on the ARM7 and the DSi internal SD slot is a first-class device, so the
+// same code reads a flashcart (DS mode or DSi mode with DLDI) and the DSi SD.
+#include <calico/dev/blk.h>
+#include <calico/dev/disc_io.h>
+#include <calico/arm/cache.h>
 
-// Keep a pointer to the active interface
-const DISC_INTERFACE* active_interface = NULL;
+static bool disc_Ready=false;
+static BlkDevice disc_Device=BlkDevice_Dldi;
 
 bool disc_isGBACartridge;
 /*
@@ -64,7 +70,7 @@ typedef struct {
   u32 SectorData[(512/4)*SystemCacheCount];
 } TSystemCache;
 
-static TSystemCache SystemCache;
+static TSystemCache SystemCache __attribute__((aligned(32)));
 
 #define GetSectorDataPointer(secidx) (&SystemCache.SectorData[(512/4)*secidx])
 
@@ -80,11 +86,105 @@ static void disc_SystemCache_ClearAll(void)
   MemSet32CPU(0,psc->SectorData,512*SystemCacheCount);
 }
 
+// ---------------------------------------------------------------------------
+// Bounce buffer for callers whose buffer is not 32-byte aligned or not in
+// main RAM (DTCM stacks, VRAM). blkDevReadSectors on the ARM9 requires a
+// cache-line aligned main-RAM buffer; aligned callers take the zero-copy path.
+// ---------------------------------------------------------------------------
+#define BOUNCE_SECTORS (16)
+static u32 disc_Bounce[(512/4)*BOUNCE_SECTORS] __attribute__((aligned(32)));
+
+static inline bool disc_IsDirectBuffer(const void *p)
+{
+  u32 a=(u32)p;
+  if((a&31)!=0) return(false);
+  return((0x02000000<=a)&&(a<0x03000000)&&!((0x02FF0000<=a)&&(a<0x02FF4000))); // main RAM, not DTCM
+}
+
+// The ARM7 fills the buffer behind the ARM9 data cache: write back + drop any
+// cached lines first (so a later eviction can't overwrite the new data), and
+// drop them again afterwards (so the CPU doesn't read stale lines).
+//
+// MoonShell code often wraps file access in REG_IME=0 ... REG_IME=1. Calico's
+// block device requests are PXI round trips to the ARM7 that need interrupts,
+// so interrupts are switched back on for the duration of each request.
+#define DISC_IME_ON()  u32 disc_saved_ime=REG_IME; REG_IME=1
+#define DISC_IME_RESTORE() REG_IME=disc_saved_ime
+
+static inline bool disc_ReadCoherent(void *buf,u32 sector,u32 n)
+{
+  armDCacheFlush(buf,n*512);
+  DISC_IME_ON();
+  bool ok=blkDevReadSectors(disc_Device,buf,sector,n);
+  DISC_IME_RESTORE();
+  armDCacheInvalidate(buf,n*512);
+  return(ok);
+}
+
+static inline bool disc_WriteBlk(const void *buf,u32 sector,u32 n)
+{
+  DISC_IME_ON();
+  bool ok=blkDevWriteSectors(disc_Device,buf,sector,n);
+  DISC_IME_RESTORE();
+  return(ok);
+}
+
+static bool disc_RawRead(u32 sector,u32 count,void *buffer)
+{
+  if(disc_IsDirectBuffer(buffer)) return(disc_ReadCoherent(buffer,sector,count));
+  
+  u8 *pdst=(u8*)buffer;
+  while(count!=0){
+    u32 n=(count<BOUNCE_SECTORS)?count:BOUNCE_SECTORS;
+    if(disc_ReadCoherent(disc_Bounce,sector,n)==false) return(false);
+    memcpy(pdst,disc_Bounce,n*512);
+    pdst+=n*512; sector+=n; count-=n;
+  }
+  return(true);
+}
+
+static bool disc_RawWrite(u32 sector,u32 count,const void *buffer)
+{
+  if((((u32)buffer)&3)==0) {
+    armDCacheFlush(buffer,count*512); // make sure the ARM7 sees what the CPU wrote
+    return(disc_WriteBlk(buffer,sector,count));
+  }
+  
+  const u8 *psrc=(const u8*)buffer;
+  while(count!=0){
+    u32 n=(count<BOUNCE_SECTORS)?count:BOUNCE_SECTORS;
+    memcpy(disc_Bounce,psrc,n*512);
+    armDCacheFlush(disc_Bounce,n*512);
+    if(disc_WriteBlk(disc_Bounce,sector,n)==false) return(false);
+    psrc+=n*512; sector+=n; count-=n;
+  }
+  return(true);
+}
+
+// ---------------------------------------------------------------------------
+// Several fast streaming readers (DPG video, MIDI soundfont, progressive JPEG,
+// playlist resume) call active_interface->readSectors() directly. Keep that
+// interface, backed by the calico block device.
+// ---------------------------------------------------------------------------
+static bool shim_startup(void) { return(true); }
+static bool shim_isInserted(void) { return(disc_Ready && blkDevIsPresent(disc_Device)); }
+static bool shim_readSectors(sec_t sector, sec_t numSecs, void* buffer) { return(disc_RawRead(sector,numSecs,buffer)); }
+static bool shim_writeSectors(sec_t sector, sec_t numSecs, const void* buffer) { return(disc_RawWrite(sector,numSecs,buffer)); }
+static bool shim_clearStatus(void) { return(true); }
+static bool shim_shutdown(void) { return(true); }
+
+static DISC_INTERFACE disc_Shim={
+  0,
+  FEATURE_MEDIUM_CANREAD|FEATURE_MEDIUM_CANWRITE|FEATURE_SLOT_NDS,
+  shim_startup,shim_isInserted,shim_readSectors,shim_writeSectors,shim_clearStatus,shim_shutdown,
+};
+
+const DISC_INTERFACE* active_interface = NULL;
+
 void DISCIO_ShowAdapterInfo(void)
 {
-  if(active_interface==NULL) StopFatalError(11801,"DISCIO_ShowAdapterInfo: Not ready active interface.\n");
-  _consolePrintf("DLDI: active_interface= 0x%08x, ID= %s, Name= %s.\n",active_interface,DIMediaID,DIMediaName);
-  _consolePrintf("active_interface->features= 0x%02x.\n",active_interface->features);
+  if(disc_Ready==false) StopFatalError(11801,"DISCIO_ShowAdapterInfo: Not ready active interface.\n");
+  _consolePrintf("Storage: %s (ID=%s), %u sectors.\n",DIMediaName,DIMediaID,blkDevGetSectorCount(disc_Device));
   _consolePrintf("BlockWriteLimitSectorsCount=%d.\n",BlockWriteLimitSectorsCount);
 }
 
@@ -93,103 +193,56 @@ bool disc_Init(void)
 {
   disc_SystemCache_ClearAll();
   
-  if(active_interface!=NULL) return(true);
-    
-  REG_EXMEMCNT &= ~(ARM7_OWNS_ROM | ARM7_OWNS_CARD);
-    
-  active_interface=dldiGetInternal();
-  if(active_interface==NULL) StopFatalError(0,"could not find a working IO Interface");
+  if(disc_Ready==true) return(true);
   
-      DIMediaType=active_interface->ioType;
-      DIMediaName=io_dldi_data->friendlyName;
+  // DSi mode: prefer the console's own SD slot, fall back to a DLDI flashcart.
+  // DS mode: DLDI only.
+  bool found=false;
+  if(isDSiMode() && blkDevIsPresent(BlkDevice_TwlSdCard) && blkDevInit(BlkDevice_TwlSdCard)){
+    disc_Device=BlkDevice_TwlSdCard;
+    DIMediaName="DSi SD card";
+    found=true;
+  }else if(blkDevIsPresent(BlkDevice_Dldi) && blkDevInit(BlkDevice_Dldi)){
+    disc_Device=BlkDevice_Dldi;
+    DIMediaName="DLDI flashcart";
+    found=true;
+  }
+  if(found==false) StopFatalError(0,"could not find a working storage device (no DSi SD / DLDI).");
   
   {
-    char *p=(char*)&active_interface->ioType;
-    DIMediaID[0]=p[0];
-    DIMediaID[1]=p[1];
-    DIMediaID[2]=p[2];
-    DIMediaID[3]=p[3];
+    const char *pid=(disc_Device==BlkDevice_TwlSdCard)?"TWSD":"DLDI";
+    for(u32 i=0;i<4;i++) DIMediaID[i]=pid[i];
     DIMediaID[4]=0;
+    DIMediaType=((u32)pid[0])|((u32)pid[1]<<8)|((u32)pid[2]<<16)|((u32)pid[3]<<24);
   }
   
-  if(active_interface->features&FEATURE_SLOT_NDS){
-    disc_isGBACartridge=false;
-    }else{
-    disc_isGBACartridge=true;
-  }
-      
-      DISCIO_ShowAdapterInfo();
-      
-      _consolePrint("DLDI driver stack check.\n");
-      DTCM_StackCheck(1);
-  if(active_interface->startup()==false) StopFatalError(0,"DLDI start-up failed.");
-        DTCM_StackCheck(2);
-  u32 buf[512/4];
-        active_interface->readSectors(8192,1,buf) ;
-        DTCM_StackCheck(3);
-    
+  // There is no GBA-slot storage path any more; DLDI on DSi/DS-Lite is slot-1.
+  disc_isGBACartridge=false;
+  
+  disc_Ready=true;
+  disc_Shim.ioType=DIMediaType;
+  active_interface=&disc_Shim;
+  DISCIO_ShowAdapterInfo();
+  
   return(true);
 } 
 
 bool disc_IsInserted(void) 
 {
-  if(active_interface==NULL) return(false);
-  return(active_interface->isInserted());
+  if(disc_Ready==false) return(false);
+  return(blkDevIsPresent(disc_Device));
 } 
 
-//static u32 saferwtmp[512/4];
 bool disc_ReadSectors(u32 sector, u8 numSecs, void* buffer) 
 {
-  if(active_interface==NULL) return(false);
-/*  
-  {
-    u32 IME=REG_IME;
-    REG_IME=0;
-    u8 *ptmp=(u8*)saferwtmp;
-    u8 *pbuf=(u8*)buffer;
-    while(numSecs!=0){
-      active_interface->readSectors(sector,1,ptmp);
-      for(u32 idx=0;idx<512;idx++){
-        pbuf[idx]=ptmp[idx];
-      }
-      pbuf+=512;
-      sector++;
-      numSecs--;
-    }
-    REG_IME=IME;
-    return(true);
-  }
-*/
-  
-  return(active_interface->readSectors(sector,numSecs,buffer));
+  if(disc_Ready==false) return(false);
+  return(disc_RawRead(sector,(numSecs==0)?256:numSecs,buffer));
 } 
-
-//bool SystemAfterLoaded=false;
 
 bool disc_WriteSectors(u32 sector, u8 numSecs, const void* buffer) 
 {
-  if(active_interface==NULL) return(false);
-/*
-  {
-    u32 IME=REG_IME;
-    REG_IME=0;
-    u8 *ptmp=(u8*)saferwtmp;
-    u8 *pbuf=(u8*)buffer;
-    while(numSecs!=0){
-      if(SystemAfterLoaded) DLLSound_UpdateLoop(true);
-      for(u32 idx=0;idx<512;idx++){
-        ptmp[idx]=pbuf[idx];
-      }
-      active_interface->writeSectors(sector,1,ptmp);
-      pbuf+=512;
-      sector++;
-      numSecs--;
-    }
-    REG_IME=IME;
-    return(true);
-  }
-*/ 
-  return(active_interface->writeSectors(sector,numSecs,buffer));
+  if(disc_Ready==false) return(false);
+  return(disc_RawWrite(sector,(numSecs==0)?256:numSecs,buffer));
 } 
 
 static bool SystemWriteCache_Enabled=false;
@@ -197,7 +250,7 @@ static u32 SystemWriteCache_TargetSectorIndex=(u32)-1;
 static u32 SystemWriteCache_Data[512/4];
 void disc_SystemReadSector(u32 sector, void* buffer)
 {
-  if(active_interface==NULL) StopFatalError(0,"Not startupped.");
+  if(disc_Ready==false) StopFatalError(0,"Not startupped.");
   
   if(SystemWriteCache_Enabled==true){
     if(SystemWriteCache_TargetSectorIndex==sector){
@@ -219,14 +272,15 @@ void disc_SystemReadSector(u32 sector, void* buffer)
   }
   
   psc->SectorIndex[psc->RingIndex]=sector;
-  active_interface->readSectors(sector,1,buffer);
+  if(disc_RawRead(sector,1,buffer)==false) StopFatalError(11804,"%s: sector %u read failed.\n",DIMediaName,sector);
+  if(sector==0) _consolePrintf("sector0 sig=%02x%02x\n",((u8*)buffer)[510],((u8*)buffer)[511]);
   MemCopy32CPU(buffer,GetSectorDataPointer(psc->RingIndex),512);
   psc->RingIndex=(psc->RingIndex+1)&SystemCacheCountMask;
 }
 
 static void disc_SystemWriteSector_Body(u32 sector, const void* buffer)
 {
-  if(active_interface==NULL) StopFatalError(0,"Not startupped.");
+  if(disc_Ready==false) StopFatalError(0,"Not startupped.");
   
 //  _consolePrintf("SW$%x, ",sector);
   
@@ -236,8 +290,8 @@ static void disc_SystemWriteSector_Body(u32 sector, const void* buffer)
     if(sector==psc->SectorIndex[idx]){
       u32 *pbuf1=(u32*)buffer;
       u32 *pbuf2=(u32*)GetSectorDataPointer(idx);
-      active_interface->writeSectors(sector,1,pbuf1);
-      active_interface->readSectors(sector,1,pbuf2);
+      disc_RawWrite(sector,1,pbuf1);
+      disc_RawRead(sector,1,pbuf2);
       for(u32 idx=0;idx<512/4;idx++){
         if(pbuf1[idx]!=pbuf2[idx]) StopFatalError(11802,"System disk write verify error on cache.\n");
       }
@@ -250,8 +304,8 @@ static void disc_SystemWriteSector_Body(u32 sector, const void* buffer)
   {
     u32 *pbuf1=(u32*)buffer;
     u32 *pbuf2=(u32*)GetSectorDataPointer(psc->RingIndex);
-    active_interface->writeSectors(sector,1,pbuf1);
-    active_interface->readSectors(sector,1,pbuf2);
+    disc_RawWrite(sector,1,pbuf1);
+    disc_RawRead(sector,1,pbuf2);
     for(u32 idx=0;idx<512/4;idx++){
       if(pbuf1[idx]!=pbuf2[idx]) StopFatalError(11803,"System disk write verify error on direct.\n");
     }
@@ -301,21 +355,18 @@ void disc_SystemWriteSector(u32 sector, const void* buffer)
 }
 bool disc_ClearStatus(void) 
 {
-  if(active_interface==NULL) return(false);
-  return(active_interface->clearStatus());
+  return(disc_Ready);
 } 
 
 bool disc_Shutdown(void) 
 {
-  if(active_interface==NULL) return(true);
-  active_interface->shutdown();
+  disc_Ready=false;
   active_interface=NULL;
   return(true);
 } 
 
 u32	disc_HostType (void)
 {
-  if(active_interface==NULL) return(0);
-  return(active_interface->ioType);
+  if(disc_Ready==false) return(0);
+  return(DIMediaType);
 }
-

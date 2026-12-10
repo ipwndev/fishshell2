@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include <nds.h>
+#include <calico/dev/dldi.h>
 
 #include "../../../ipc6.h"
 
@@ -185,9 +186,11 @@ static void RebootNDSHomeBrew(const char *pFilename) {
 }
 
 static void BackupDLDIBody(void) {
-	extern const u32 _io_dldi_stub;
-	const u32 dldibodymaxsize=32*1024;
-	const u32 *pdldibody=&_io_dldi_stub;
+	// libnds 2 / calico: the DLDI driver lives on the ARM7; ask calico for a copy.
+	const u32 dldibodymaxsize=16*1024;
+	static u32 dldibuf[16*1024/4] __attribute__((aligned(32)));
+	if (!dldiDumpInternal(dldibuf)) return;
+	const u32 *pdldibody=dldibuf;
 	u32 dldibodysize=0;
 
 	for (u32 idx=0; idx<dldibodymaxsize/4; idx++) {
@@ -227,6 +230,15 @@ static void BackupDLDIBody(void) {
 }
 
 void BootNDSROM(void) {
+	// libnds 2 / calico port: the original loader disabled ARM9 interrupts and
+	// then read the target .nds through FAT. Under calico every sector read is
+	// an ARM7 request over PXI, which needs interrupts, and the loader copied
+	// itself over memory calico now uses. Launching other .nds files needs a
+	// calico-aware loader (bootstub / DSi TLNC) and is not wired up yet, so
+	// leave cleanly instead of hanging.
+	_consolePrintf("NDS launch not supported in this build: %s\n",BootROM_GetFullPathAlias());
+	exit(0);
+#if 0
 	//videoSetModeSub(MODE_2_2D | DISPLAY_BG2_ACTIVE);
 
 	//_consoleSetLogOutFlag(true);
@@ -256,4 +268,6 @@ void BootNDSROM(void) {
 	RebootNDSHomeBrew(pFilename);
 
 	StopFatalError(15006,"Unknown error.\n");
+#endif
 }
+

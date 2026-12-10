@@ -99,7 +99,7 @@ static inline void strpcmPlay()
     TIMER0_CR = TIMER_DIV_1 | TIMER_ENABLE;
   
     TIMER1_DATA = 0x10000 - (strpcmSamples*2);
-    TIMER1_CR = TIMER_CASCADE | TIMER_IRQ_REQ | TIMER_ENABLE;
+    TIMER_CR(1) = TIMER_CASCADE | TIMER_IRQ_REQ | TIMER_ENABLE;
   
     for(u32 ch=0;ch<4;ch++){
         SCHANNEL_CR(ch) = 0;
@@ -122,7 +122,7 @@ __attribute__((noinline)) static void strpcmStop()
 //  powerOFF(POWER_SOUND);
 //  SOUND_CR = 0;
     TIMER0_CR = 0;
-    TIMER1_CR = 0;
+    TIMER_CR(1) = 0;
   
     for(u32 ch=0;ch<4;ch++){
         SCHANNEL_CR(ch) = 0;

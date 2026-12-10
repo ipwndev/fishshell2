@@ -1,2 +1,2 @@
 motion_comp_arm_s.o: \
- /fishshell2gcc-code/source/arm9/source/plugin/Video/libmpeg2/motion_comp_arm_s.s
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/plugin/Video/libmpeg2/motion_comp_arm_s.s

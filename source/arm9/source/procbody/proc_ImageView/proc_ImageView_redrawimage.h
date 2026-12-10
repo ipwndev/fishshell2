@@ -1,4 +1,4 @@
-void RedrawImage_ins_x50(u8 *pMCUBuf,u16 *ptmpbm0,u16 *ptmpbm1)
+__attribute__((naked,noinline)) void RedrawImage_ins_x50(u8 *pMCUBuf,u16 *ptmpbm0,u16 *ptmpbm1)
 {
 	asm volatile (
 	"MCUSize = 32\n\t"
@@ -115,11 +115,11 @@ void RedrawImage_ins_x50(u8 *pMCUBuf,u16 *ptmpbm0,u16 *ptmpbm1)
 	" \n\t"
 	"ldmfd sp!, {r4,r5,r6,r7,r8,r9,r10,r11,r12,pc} \n\t"
 	".ltorg \n\t"
-	:::"memory"
+	
 	);
 }
 
-void RedrawImage_ins_x100(u8 *pMCUBuf,u16 *ptmpbm0,u16 *ptmpbm1,u32 Strict)
+__attribute__((naked,noinline)) void RedrawImage_ins_x100(u8 *pMCUBuf,u16 *ptmpbm0,u16 *ptmpbm1,u32 Strict)
 {
 	asm volatile (
 	"stmfd sp!, {r4,r5,r6,r7,r8,r9,r10,r11,r12,lr} \n\t"
@@ -197,7 +197,7 @@ void RedrawImage_ins_x100(u8 *pMCUBuf,u16 *ptmpbm0,u16 *ptmpbm1,u32 Strict)
 	" \n\t"
 	"ldmfd sp!, {r4,r5,r6,r7,r8,r9,r10,r11,r12,pc} \n\t"
 	".ltorg \n\t"
-	:::"memory"
+	
 	);
 }
 

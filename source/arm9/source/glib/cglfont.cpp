@@ -75,7 +75,7 @@ u16* CglFont::GetBulkData(const TglUnicode uidx) const
   return(DataTable[(u32)'?']);
 }
 
-void DrawFont1bppUnder8pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 TextColor)
+__attribute__((naked,noinline)) void DrawFont1bppUnder8pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 TextColor)
 {
 	asm volatile (
 	"df1bu8_pBulkData .req r0 \n\t"
@@ -135,11 +135,11 @@ void DrawFont1bppUnder8pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 TextC
 	"bne df1bu8_DrawFont1bpp_LoopYStart \n\t"
 	" \n\t"
 	"ldmfd sp!,{r4,pc} \n\t"
-	:::"memory"
+	
 	);
 }
 
-void DrawFont1bppUnder12pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 TextColor)
+__attribute__((naked,noinline)) void DrawFont1bppUnder12pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 TextColor)
 {
 	asm volatile (
 	"df1bu12_pBulkData .req r0 \n\t"
@@ -188,11 +188,11 @@ void DrawFont1bppUnder12pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 Text
 	"bne df1bu12_DrawFont1bpp_LoopYStart \n\t"
 	" \n\t"
 	"ldmfd sp!,{r4,pc} \n\t"
-	:::"memory"
+	
 	);
 }
 
-void DrawFont1bppUnder16pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 TextColor)
+__attribute__((naked,noinline)) void DrawFont1bppUnder16pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 TextColor)
 {
 	asm volatile (
 	"df1bu16_pBulkData .req r0 \n\t"
@@ -249,7 +249,7 @@ void DrawFont1bppUnder16pix(const u16 *pBulkData,u16 *pbuf,u32 bufwidth,u32 Text
 	"bne df1bu16_DrawFont1bpp_LoopYStart \n\t"
 	" \n\t"
 	"ldmfd sp!,{r4,pc} \n\t"
-	:::"memory"
+	
 	);
 }
 

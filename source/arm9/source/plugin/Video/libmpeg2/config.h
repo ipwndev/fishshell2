@@ -4,11 +4,15 @@
 
 #include <nds.h>
 
-#define CODE_IN_ITCM_DPG __attribute__ ((section (".ITCM_libglobal_dpg")))
+// libnds 2 / calico port: hot MPEG-2 code goes to ITCM through calico's
+// ".itcm.*" input sections. The former "MTCM" tables (~11KB) would leave too
+// little DTCM for the main thread's stack, so they now live in main RAM.
+#undef CODE_IN_ITCM_DPG
+#define CODE_IN_ITCM_DPG __attribute__ ((section (".itcm.dpg")))
 #undef DATA_IN_DTCM
-#define DATA_IN_MTCM_SET __attribute__ ((section (".mtcmset"))) 
-#define DATA_IN_MTCM_SET_CONST __attribute__ ((section (".mtcmset.const"))) 
-#define DATA_IN_MTCM_VAR __attribute__ ((section (".mtcmvar"))) 
+#define DATA_IN_MTCM_SET
+#define DATA_IN_MTCM_SET_CONST
+#define DATA_IN_MTCM_VAR
 
 #include "_console.h"
 #include "_consoleWriteLog.h"

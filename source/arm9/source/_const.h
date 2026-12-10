@@ -29,7 +29,8 @@ static inline unsigned int __current_pc(void)
 extern void __StopFatalError__(const char *filename,int linenum,const char *funcname,s32 errnum,const char* format, ...);
 #define StopFatalError(errnum, ...) __StopFatalError__(__FILE__,__LINE__,__FUNCTION__,errnum,__VA_ARGS__);
 
-#define TCM_StackStart (0x0b003f00)
+// libnds 2 / calico: DTCM is at 0x02FF0000, the main thread stack tops out at __sp_usr
+#define TCM_StackStart (0x02ff3e80)
 extern u32 *pDTCMEND,*pMTCMEND;
 
 static inline void DTCM_StackCheck(s32 ID) // 動画以外モード用スタックオーバーフローチェック

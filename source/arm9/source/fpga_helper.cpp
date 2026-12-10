@@ -189,7 +189,7 @@ void FPGA_BusOwnerARM7(void)
 {
   u16 bw=_REG_WAIT_CR;
   
-  bw&=BIT8 | BIT9 | BIT10 | BIT12 | BIT13;
+  bw&=BIT8 | BIT9 | BIT10 | BIT11 | BIT12 | BIT13; // calico port: keep slot-1 (DLDI) on the ARM7
   
   // mp2 def.0x6800
   // loader def.0x6000
@@ -201,7 +201,7 @@ void FPGA_BusOwnerARM7(void)
   bw|=0 << 4; // 4    ROM 2nd access cycle control   0..1=6,4 cycles def.0
   bw|=0 << 5; // 5-6  PHI-terminal output control   0..3=Lowlevel, 4.19MHz, 8.38MHZ, 16.76MHz clock output def.0
   bw|=1 << 7; // 7    Cartridge access right   0=ARM9, 1=ARM7 def.0
-  bw|=0 << 11; // 11   Card access right   0=ARM9, 1=ARM7 def.1
+  // bit 11 (card access right) preserved
   bw|=1 << 14; // 14   Main Memory Interface mode   0=Asychronous (prohibited!), 1=Synchronous def.1
   bw|=1 << 15; // 15   Main Memory priority   0=ARM9 priority, 1=ARM7 priority def.0
   
@@ -212,7 +212,7 @@ void FPGA_BusOwnerARM9(void)
 {
   u16 bw=_REG_WAIT_CR;
   
-  bw&=BIT8 | BIT9 | BIT10 | BIT12 | BIT13;
+  bw&=BIT8 | BIT9 | BIT10 | BIT11 | BIT12 | BIT13; // calico port: keep slot-1 (DLDI) on the ARM7
   
   // mp2 def.0x6800
   // loader def.0x6000
@@ -224,7 +224,7 @@ void FPGA_BusOwnerARM9(void)
   bw|=0 << 4; // 4    ROM 2nd access cycle control   0..1=6,4 cycles def.0
   bw|=0 << 5; // 5-6  PHI-terminal output control   0..3=Lowlevel, 4.19MHz, 8.38MHZ, 16.76MHz clock output def.0
   bw|=0 << 7; // 7    Cartridge access right   0=ARM9, 1=ARM7 def.0
-  bw|=0 << 11; // 11   Card access right   0=ARM9, 1=ARM7 def.1
+  // bit 11 (card access right) preserved
   bw|=1 << 14; // 14   Main Memory Interface mode   0=Asychronous (prohibited!), 1=Synchronous def.1
   bw|=1 << 15; // 15   Main Memory priority   0=ARM9 priority, 1=ARM7 priority def.0
   
@@ -276,7 +276,7 @@ void FPGA_End(void)
 {
   u16 bw=_REG_WAIT_CR;
   
-  bw&=BIT8 | BIT9 | BIT10 | BIT12 | BIT13;
+  bw&=BIT8 | BIT9 | BIT10 | BIT11 | BIT12 | BIT13; // calico port: keep slot-1 (DLDI) on the ARM7
   
   // mp2 def.0x6800
   // loader def.0x6000
@@ -288,7 +288,7 @@ void FPGA_End(void)
   bw|=0 << 4; // 4    ROM 2nd access cycle control   0..1=6,4 cycles def.0
   bw|=0 << 5; // 5-6  PHI-terminal output control   0..3=Lowlevel, 4.19MHz, 8.38MHZ, 16.76MHz clock output def.0
   bw|=0 << 7; // 7    Cartridge access right   0=ARM9, 1=ARM7 def.0
-  bw|=0 << 11; // 11   Card access right   0=ARM9, 1=ARM7 def.1
+  // bit 11 (card access right) preserved
   bw|=1 << 14; // 14   Main Memory Interface mode   0=Asychronous (prohibited!), 1=Synchronous def.1
   bw|=1 << 15; // 15   Main Memory priority   0=ARM9 priority, 1=ARM7 priority def.0
   

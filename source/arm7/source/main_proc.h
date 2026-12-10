@@ -19,7 +19,7 @@ __attribute__((noinline)) static void main_Proc_strpcmControl(void)
                     case SPF_PCMx1: irqSet(IRQ_TIMER1,InterruptHandler_Timer1_PCMx1); break;
                     case SPF_PCMx2: irqSet(IRQ_TIMER1,InterruptHandler_Timer1_PCMx2); break;
                     case SPF_PCMx4: irqSet(IRQ_TIMER1,InterruptHandler_Timer1_PCMx4); break;
-                    case SPF_MP2: irqSet(IRQ_TIMER1,InterruptHandler_Timer1_MP2); break;
+                    case SPF_MP2: s_mp2Ticks=0; s_mp2Active=true; irqSet(IRQ_TIMER1,InterruptHandler_Timer1_MP2); break;
                     default: irqSet(IRQ_TIMER1,InterruptHandler_Timer1_Null); break;
                 }
             }
@@ -85,6 +85,40 @@ __attribute__((noinline)) static void main_Proc_LCDPowerControl(ELCDPC LCDPC)
     ARM7_SelfCheck_Check();
 }
 
+// libnds 2 / calico port:
+// UpdateIPC6()/CallBackIRQ_strpcmUpdate() can run inside the timer IRQ, but
+// the touch screen, PMIC and RTC are behind calico drivers that take locks.
+// So those devices are sampled from the main loop (thread context) by
+// main_SampleDevices() and the IRQ path only copies the cached values.
+static volatile bool Cached_PenDown=false;
+static volatile u16 Cached_TouchX=0,Cached_TouchY=0;
+static volatile bool Cached_ExternalPower=true;
+static volatile u8 Cached_RTC[7];
+
+__attribute__((noinline)) static void main_SampleDevices(void)
+{
+    // Touch is read on the ARM9 through calico's touch server now, so the ARM7
+    // no longer competes with that server for the SPI bus every frame.
+    Cached_PenDown=false;
+    
+    // PMIC and RTC are slow serial-bus reads: refresh them about once a second
+    // (and immediately when the ARM9 asks for the time).
+    static u32 slowcount=0;
+    bool slow=((slowcount++%60)==0)||(IPC6->curtimeFlag==true);
+    if(slow==false) return;
+    
+    if(isNDSLite==true){
+        Cached_ExternalPower=((PM_GetRegister(PM_NDSLITE_ADR) & PM_NDSLITE_ExternalPowerPresent) != 0) ? true : false;
+    }
+    
+    RtcDateTime dt;
+    rtcReadDateTime(&dt);
+    int ime=enterCriticalSection();
+    Cached_RTC[0]=dt.year; Cached_RTC[1]=dt.month; Cached_RTC[2]=dt.day; Cached_RTC[3]=dt.weekday;
+    Cached_RTC[4]=dt.hour; Cached_RTC[5]=dt.minute; Cached_RTC[6]=dt.second;
+    leaveCriticalSection(ime);
+}
+
 static void UpdateIPC6(void)
 {
     u32 buttons = (~REG_KEYXY) & 0x7f;
@@ -95,7 +129,7 @@ static void UpdateIPC6(void)
 #define KEY_X BIT(10) //!< Keypad X button.
 #define KEY_Y BIT(11) //!< Keypad Y button.
         //if((buttons&KEY_TOUCH)!=0) xybtns|=KEY_TOUCH;
-        if(touchPenDown()) xybtns|=KEY_TOUCH;
+        if(Cached_PenDown) xybtns|=KEY_TOUCH;
         if((buttons&IPC_X)!=0) xybtns|=KEY_X;
         if((buttons&IPC_Y)!=0) xybtns|=KEY_Y;
         IPC6->XYButtons=xybtns;
@@ -111,18 +145,9 @@ static void UpdateIPC6(void)
     IPC6->touchYpx = (u32)-1;
         
     if((IPC6->XYButtons & KEY_TOUCH)!=0){
-        touchPosition tempPos;
-        tempPos.rawx=0;
-        tempPos.rawy=0;
-        touchReadXY(&tempPos);
-        
-        if((tempPos.rawx!=0)&&(tempPos.rawy!=0)){
-            if((tempPos.px<256)&&(tempPos.py<192)){
-                IPC6->touchXpx = tempPos.px;
-                IPC6->touchYpx = tempPos.py;
-            }else{
-                IPC6->XYButtons&=~KEY_TOUCH;
-            }
+        if((Cached_TouchX<256)&&(Cached_TouchY<192)){
+            IPC6->touchXpx = Cached_TouchX;
+            IPC6->touchYpx = Cached_TouchY;
         }else{
             IPC6->XYButtons&=~KEY_TOUCH;
         }
@@ -133,7 +158,7 @@ static void UpdateIPC6(void)
     if(isNDSLite==false){
         IPC6->ExternalPowerPresent=true; // 旧DSは不明な値を返すので常に接続されていることにする。
     }else{
-        IPC6->ExternalPowerPresent=( (PM_GetRegister(PM_NDSLITE_ADR) & PM_NDSLITE_ExternalPowerPresent) != 0) ? true : false;
+        IPC6->ExternalPowerPresent=Cached_ExternalPower;
     }
     
     ARM7_SelfCheck_Check();
@@ -147,7 +172,9 @@ void CallBackIRQ_strpcmUpdate(void)
         ARM7_SelfCheck_Check();
     }
     if(IPC6->curtimeFlag==true){
-        rtcGetTimeAndDate((uint8 *)&(IPC6->time.rtc.year));
+        // same layout as old rtcGetTimeAndDate(): year,month,day,weekday,hours,minutes,seconds
+        volatile u8 *pdst=(volatile u8*)&(IPC6->time.rtc.year);
+        for(u32 i=0;i<7;i++) pdst[i]=Cached_RTC[i];
         IPC6->curtimeFlag=false;
         ARM7_SelfCheck_Check();
     }

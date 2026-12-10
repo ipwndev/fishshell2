@@ -132,7 +132,7 @@ typedef mad_fixed_t mad_sample_t;
 #define MAD_F_MLA(hi, lo, x, y) { \
 	__asm__ __volatile ( \
 		"smlal %0, %1, %2, %3 \n\t" \
-		:"=&r"(lo), "=&r"(hi) \
+		:"+&r"(lo), "+&r"(hi) /* smlal accumulates: lo/hi are read too */ \
 		:"r"(x), "r"(y) \
 		); \
 }
@@ -146,6 +146,9 @@ typedef mad_fixed_t mad_sample_t;
 
 #define OPT_SSO
 #define mad_f_mul(x, y) ((((x) + (1L << 11)) >> 12) * (((y) + (1L << 15)) >> 16))
+/* Full-precision alternative (less hiss, similar speed), kept for reference:
+#define mad_f_mul(x, y) ((mad_fixed_t)((((signed long long)(x)) * (y)) >> MAD_F_FRACBITS))
+*/
 #define MAD_F_SCALEBITS MAD_F_FRACBITS
 
 /* --- Default ------------------------------------------------------------- */

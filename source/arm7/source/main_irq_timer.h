@@ -41,7 +41,7 @@ __attribute__((noinline)) static void InterruptHandler_Timer1_SetSwapChannel(voi
 
 // --------------------------------------------------------
 
-void VolNoAGC(s16 *lbuf,s16 *rbuf,u32 count,s32 vol)
+__attribute__((naked,noinline)) void VolNoAGC(s16 *lbuf,s16 *rbuf,u32 count,s32 vol)
 {
 	asm volatile(
 		"VolNoAGC_lbuf .req r0 \n\t"
@@ -76,11 +76,11 @@ void VolNoAGC(s16 *lbuf,s16 *rbuf,u32 count,s32 vol)
 		"strh VolNoAGC_tmpr,[VolNoAGC_rbuf],#2 \n\t"
 		"bne VolNoAGC_loop \n\t"
 		"ldmfd sp!, {r4, r5, r6, pc} \n\t"
-		:::"memory"
+		
 	);
 }
 
-u32 VolUseAGC(s16 *lbuf,s16 *rbuf,u32 count,s32 vol)
+__attribute__((naked,noinline)) u32 VolUseAGC(s16 *lbuf,s16 *rbuf,u32 count,s32 vol)
 {
 	asm volatile(
 		"VolUseAGC_lbuf .req r0 \n\t"
@@ -126,7 +126,7 @@ u32 VolUseAGC(s16 *lbuf,s16 *rbuf,u32 count,s32 vol)
 		" \n\t"
 		"mov r0,VolUseAGC_overflag \n\t"
 		"ldmfd sp!, {r4,r5,r6,r7,pc} \n\t"
-		:::"memory"
+		
 	);
 	return 0; //nop
 }
@@ -245,13 +245,14 @@ static void InterruptHandler_Timer1_PCMx1(void)
 				"strh    %[slr], [%[prbuf]],#2 \n\t"
 				" \n\t"
 				"bcc InterruptHandler_Timer1_PCMx1_OverSampling_Loop \n\t"
-				::[plrsrc]"r"(plrsrc), [CurSamples]"r"(CurSamples), [slr]"r"(slr), [plbuf]"r"(plbuf), [Samples]"r"(Samples), [prbuf]"r"(prbuf)
+				:[plrsrc]"+r"(plrsrc), [CurSamples]"+r"(CurSamples), [slr]"+r"(slr), [plbuf]"+r"(plbuf), [prbuf]"+r"(prbuf)
+				:[Samples]"r"(Samples)
 				:"cc", "memory"
 			);
         }
     
         IPC6->IR=IR_NextSoundData;
-        REG_IPC_SYNC|=IPC_SYNC_IRQ_REQUEST;
+        ipc6NotifyARM9();
         IPC6->strpcmWriteRequest=1;
     
         InterruptHandler_Timer1_ApplyVolume(lbuf,rbuf,Samples);
@@ -315,15 +316,16 @@ static void InterruptHandler_Timer1_PCMx2(void)
 				" \n\t"
 				"subs %[LastSamples],%[LastSamples],#2 \n\t"
 				"bne InterruptHandler_Timer1_PCMx2_OverSampling_Loop \n\t"
-				::[plrsrc]"r"(plrsrc), [sl]"r"(sl), [slr]"r"(slr), [mask]"r"(mask), [l]"r"(l), [r]"r"(r),
-					[LastSamples]"r"(LastSamples), [plbuf]"r"(plbuf), [sr]"r"(sr), [prbuf]"r"(prbuf)
+				:[plrsrc]"+r"(plrsrc), [sl]"+r"(sl), [slr]"+r"(slr), [l]"+r"(l), [r]"+r"(r),
+					[LastSamples]"+r"(LastSamples), [plbuf]"+r"(plbuf), [sr]"+r"(sr), [prbuf]"+r"(prbuf)
+				:[mask]"r"(mask)
 				:"cc", "memory"
 			);
             strpcmLastL=l; strpcmLastR=r;
         }
     
         IPC6->IR=IR_NextSoundData;
-        REG_IPC_SYNC|=IPC_SYNC_IRQ_REQUEST;
+        ipc6NotifyARM9();
         IPC6->strpcmWriteRequest=1;
     
         InterruptHandler_Timer1_ApplyVolume(lbuf,rbuf,Samples);
@@ -406,15 +408,16 @@ static void InterruptHandler_Timer1_PCMx4(void)
 				" \n\t"
 				"subs %[LastSamples],%[LastSamples],#4 \n\t"
 				"bne InterruptHandler_Timer1_PCMx4_OverSampling_Loop \n\t"
-				::[plrsrc]"r"(plrsrc), [sl]"r"(sl), [slr]"r"(slr), [l]"r"(l), [r]"r"(r),
-					[LastSamples]"r"(LastSamples), [plbuf]"r"(plbuf), [sr]"r"(sr), [prbuf]"r"(prbuf), [tmp]"r"(tmp)
+				:[plrsrc]"+r"(plrsrc), [sl]"+r"(sl), [slr]"+r"(slr), [l]"+r"(l), [r]"+r"(r),
+					[LastSamples]"+r"(LastSamples), [plbuf]"+r"(plbuf), [sr]"+r"(sr), [prbuf]"+r"(prbuf), [tmp]"+r"(tmp)
+				:
 				:"cc", "memory"
 			);
             strpcmLastL=l; strpcmLastR=r;
         }
     
         IPC6->IR=IR_NextSoundData;
-        REG_IPC_SYNC|=IPC_SYNC_IRQ_REQUEST;
+        ipc6NotifyARM9();
         IPC6->strpcmWriteRequest=1;
     
         InterruptHandler_Timer1_ApplyVolume(lbuf,rbuf,Samples);
@@ -423,10 +426,23 @@ static void InterruptHandler_Timer1_PCMx4(void)
     CallBackIRQ_strpcmUpdate();
 }
 
-__attribute__ ((__section__ ("IWRAM_libglobal_mp2"))) static void InterruptHandler_Timer1_MP2(void)
+// ---------------------------------------------------------------------------
+// DPG audio (MP2) under calico.
+// The original decoded MP2 inside the timer IRQ. Under calico the ARM7 also
+// runs the storage driver (DLDI / DSi SD) and the touch server as threads,
+// and a decoder that keeps the CPU in IRQ mode most of the time starves them:
+// the ARM9 then waits forever for its disk reads. The IRQ now only swaps the
+// hardware buffers; a low-priority thread decodes the next buffer, so calico's
+// own threads always get to run first.
+// ---------------------------------------------------------------------------
+static volatile bool s_mp2Active=false; // decoding enabled (set by ESC_Play, cleared before ESC_Stop)
+static volatile bool s_mp2Busy=false;   // thread is inside a decode pass
+static volatile u32 s_mp2Ticks=0;       // buffer swaps not yet serviced
+static Thread s_mp2Thread;
+alignas(8) static u8 s_mp2ThreadStack[4096];
+
+static void MP2_DecodeOneBuffer(void)
 {
-    InterruptHandler_Timer1_SetSwapChannel();
-      
     s16 *lbuf,*rbuf;
       
     if(strpcmCursorFlag==0){
@@ -451,28 +467,25 @@ __attribute__ ((__section__ ("IWRAM_libglobal_mp2"))) static void InterruptHandl
         IPC6->strpcmWriteRequest=1;
         
         if(IPC6->IR_flash==true){
+            while(IPC6->IR!=IR_NULL) threadYield();
             IPC6->IR=IR_Flash;
-            REG_IPC_SYNC|=IPC_SYNC_IRQ_REQUEST;
-//          FlashFileBufferMP2();
-            while(IPC6->IR!=IR_NULL) swiDelay(1);
+            ipc6NotifyARM9();
+            while(IPC6->IR!=IR_NULL) threadYield();
             IPC6->IR_flash=false;
         }else{
             IPC6->IR_SyncSamples_SendToARM9+=(u64)Samples;
         }
     
-        while(IPC6->IR!=IR_NULL) swiDelay(1);
+        while(IPC6->IR!=IR_NULL) threadYield();
         IPC6->IR=IR_SyncSamples;
-        REG_IPC_SYNC|=IPC_SYNC_IRQ_REQUEST;
+        ipc6NotifyARM9();
         
-        s16 *ldst=lbuf,*rdst=rbuf;
-    
-        int OutputSamples=UpdateMP2(ldst,rdst);
-        ARM7_SelfCheck_Check();
+        int OutputSamples=UpdateMP2(lbuf,rbuf);
     
         if(OutputSamples==0){
             for(u32 cnt=0;cnt<Samples;cnt++){
-                *lbuf++=0;
-                *rbuf++=0;
+                lbuf[cnt]=0;
+                rbuf[cnt]=0;
             }
         }else{
             InterruptHandler_Timer1_ApplyVolumeWithAGC(lbuf,rbuf,Samples);
@@ -480,7 +493,43 @@ __attribute__ ((__section__ ("IWRAM_libglobal_mp2"))) static void InterruptHandl
         
         IPC6->strpcmWriteRequest=0;
     }
-  
+}
+
+static int MP2_ThreadMain(void *arg)
+{
+    (void)arg;
+    for(;;){
+        threadIrqWait(false,IRQ_TIMER1);
+        while(s_mp2Ticks!=0){
+            s_mp2Ticks=0; // if we fall behind, decode only the buffer due next
+            if(s_mp2Active==false) break;
+            s_mp2Busy=true;
+            MP2_DecodeOneBuffer();
+            s_mp2Busy=false;
+        }
+    }
+    return(0);
+}
+
+static void MP2_ThreadStart(void)
+{
+    // Lower priority than the main thread (0x1c) and calico's driver threads.
+    threadPrepare(&s_mp2Thread,MP2_ThreadMain,NULL,&s_mp2ThreadStack[sizeof(s_mp2ThreadStack)],0x30);
+    threadStart(&s_mp2Thread);
+}
+
+// Called from the main thread before stopping/restarting playback (IRQs on):
+// make sure the decode thread is not in the middle of using the decoder.
+static void MP2_ThreadQuiesce(void)
+{
+    s_mp2Active=false;
+    while(s_mp2Busy==true) threadWaitForVBlank();
+}
+
+static void InterruptHandler_Timer1_MP2(void)
+{
+    InterruptHandler_Timer1_SetSwapChannel();
+    s_mp2Ticks++;
     CallBackIRQ_strpcmUpdate();
 }
 

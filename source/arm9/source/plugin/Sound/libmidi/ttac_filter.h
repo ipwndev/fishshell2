@@ -51,10 +51,10 @@ void __attribute__ ((noinline)) hybrid_filter_8bit (fltst *fs, int *in) {
   int *pB = fs->qm;
   int *pM = fs->dx;
 
-#define REG_pfs_error "%0"
-#define REG_pA "%1"
-#define REG_pB "%2"
-#define REG_pM "%3"
+#define REG_pfs_error "%3"
+#define REG_pA "%0"
+#define REG_pB "%1"
+#define REG_pM "%2"
 #define REG_in "%4"
 
 #define REG_sum "r12"
@@ -200,8 +200,9 @@ void __attribute__ ((noinline)) hybrid_filter_8bit (fltst *fs, int *in) {
     "sub "REG_pA",#1*4 \n"
     "stmia "REG_pA"!,{r4,r5,r6,r7,r8,r9,r10,r11} \n"
     
-    : : "r"(pfs_error),"r"(pA),"r"(pB),"r"(pM),"r"(in)
-    : "r4","r5","r6","r7","r8","r9","r10","r11","r12"
+    : "+r"(pA),"+r"(pB),"+r"(pM)   /* advanced by ldmia/stmia "!" and add */
+    : "r"(pfs_error),"r"(in)
+    : "r4","r5","r6","r7","r8","r9","r10","r11","r12","cc","memory"
   );
   
 #undef REG_pfs_error
@@ -226,10 +227,10 @@ void __attribute__ ((noinline)) hybrid_filter_16bit (fltst *fs, int *in) {
   int *pB = fs->qm;
   int *pM = fs->dx;
 
-#define REG_pfs_error "%0"
-#define REG_pA "%1"
-#define REG_pB "%2"
-#define REG_pM "%3"
+#define REG_pfs_error "%3"
+#define REG_pA "%0"
+#define REG_pB "%1"
+#define REG_pM "%2"
 #define REG_in "%4"
 
 #define REG_sum "r12"
@@ -375,8 +376,9 @@ void __attribute__ ((noinline)) hybrid_filter_16bit (fltst *fs, int *in) {
     "sub "REG_pA",#1*4 \n"
     "stmia "REG_pA"!,{r4,r5,r6,r7,r8,r9,r10,r11} \n"
     
-    : : "r"(pfs_error),"r"(pA),"r"(pB),"r"(pM),"r"(in)
-    : "r4","r5","r6","r7","r8","r9","r10","r11","r12"
+    : "+r"(pA),"+r"(pB),"+r"(pM)   /* advanced by ldmia/stmia "!" and add */
+    : "r"(pfs_error),"r"(in)
+    : "r4","r5","r6","r7","r8","r9","r10","r11","r12","cc","memory"
   );
   
 #undef REG_pfs_error

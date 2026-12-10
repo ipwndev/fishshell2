@@ -19,6 +19,14 @@ DATA_IN_IWRAM_MainPass static void InitTextPool(void)
   if(decsize<maxsize) maxsize-=decsize;
   if(maxsize<decsize) maxsize=decsize;
   
+  // calico port: the probe above can report a block that a second allocation
+  // can't get, so step down until the allocation really succeeds.
+  while(1){
+    void *ptest=malloc(maxsize+(8*2));
+    if(ptest!=NULL){ free(ptest); break; }
+    if(maxsize<=decsize){ maxsize=decsize; break; }
+    maxsize-=64*1024;
+  }
   pTextPoolStart=(u8*)safemalloc_chkmem(&MM_System,maxsize);
   
   pTextPoolEnd=&pTextPoolStart[maxsize];

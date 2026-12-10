@@ -433,7 +433,7 @@ void Clibmpg::YUV420toBGR15_Init(int Width,int Height)
   ConvertSize=id->Ydiv2*(ScreenWidth/2);
 }
 
-void Clibmpg::YUV420toBGR15Fix_CopyFull0_asm(const void *fbuf,u16 *_FrameBuf)
+__attribute__((naked,noinline)) void Clibmpg::YUV420toBGR15Fix_CopyFull0_asm(const void *fbuf,u16 *_FrameBuf)
 {
   // r13=sp r14=lr s15=pc
   asm volatile (
@@ -551,11 +551,11 @@ void Clibmpg::YUV420toBGR15Fix_CopyFull0_asm(const void *fbuf,u16 *_FrameBuf)
 	"bne YUV420toBGR15Fix_CopyFull0_asm_body_loop \n\t"
 	" \n\t"
 	"ldmfd sp!,{r4,r5,r6,r7,r8,r9,r10,r11,r12,pc}"
-	:::"memory"
+	
 	);
 }
 
-void Clibmpg::YUV420toBGR15Fix_CopyFull1_asm(const void *fbuf,u16 *_FrameBuf)
+__attribute__((naked,noinline)) void Clibmpg::YUV420toBGR15Fix_CopyFull1_asm(const void *fbuf,u16 *_FrameBuf)
 {
   // r13=sp r14=lr s15=pc
   asm volatile (
@@ -673,11 +673,11 @@ void Clibmpg::YUV420toBGR15Fix_CopyFull1_asm(const void *fbuf,u16 *_FrameBuf)
 	"bne YUV420toBGR15Fix_CopyFull1_asm_body_loop \n\t"
 	" \n\t"
 	"ldmfd sp!,{r4,r5,r6,r7,r8,r9,r10,r11,r12,pc} \n\t"
-	:::"memory"
+	
 	);
 }
 
-void Clibmpg::YUV420toBGR15Fix_CopyFull2_asm(const void *fbuf,u16 *_FrameBuf)
+__attribute__((naked,noinline)) void Clibmpg::YUV420toBGR15Fix_CopyFull2_asm(const void *fbuf,u16 *_FrameBuf)
 {
   // r13=sp r14=lr s15=pc
   asm volatile (
@@ -795,7 +795,7 @@ void Clibmpg::YUV420toBGR15Fix_CopyFull2_asm(const void *fbuf,u16 *_FrameBuf)
 	"bne YUV420toBGR15Fix_CopyFull2_asm_body_loop \n\t"
 	" \n\t"
 	"ldmfd sp!,{r4,r5,r6,r7,r8,r9,r10,r11,r12,pc} \n\t"
-	:::"memory"
+	
 	);
 }
 

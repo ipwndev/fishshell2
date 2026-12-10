@@ -123,8 +123,20 @@ static ELCDPC LCDPC_LastState;
 
 int main(int argc, char ** argv)
 {
-	//if(OverlayHeader_ID_CanNotAccess[0]=='\0') IPC6->UserLanguage=(u32)-1;
-	
+    // ---- calico system bring-up (replaces the old libnds 1.x ARM7 template) ----
+    envReadNvramSettings();                        // user settings (language, touch calibration)
+    lcdSetIrqMask(DISPSTAT_IE_ALL, DISPSTAT_IE_VBLANK);
+    irqEnable(IRQ_VBLANK);
+    rtcInit();
+    rtcSyncTime();
+    pmInit();                                      // power button / lid / reset handling
+    blkInit();                                     // DLDI + DSi SD/NAND servers for the ARM9
+    touchInit();
+    touchStartServer(80, MAIN_THREAD_PRIO);        // libnds touchRead() on the ARM9 keeps working
+    
+    // Shared block from the ARM9 (replaces the fixed 0x02FFF000 IPC area)
+    ipc6InitARM7();
+    
     IPC6->UserLanguage=(u32)-1;
     
     IPC6->RequestFPGAInit=false;
@@ -133,8 +145,12 @@ int main(int argc, char ** argv)
     ARM7_SelfCheck_Init();
    
     main_InitAll();
+    main_SampleDevices();
     
     VsyncPassed=false;
+    
+    // ARM7 side of IPC6 is ready; the ARM9 waits for this before going on.
+    IPC6->StartFlagARM7=IPC6_StartFlag_Data;
   
     _consolePrintf("ARM7 debug log port opened.\n");
     PrintFreeMem();
@@ -154,19 +170,22 @@ int main(int argc, char ** argv)
 		if((td1==0x0fff)&&(td2==0x0fff))NDSType=2;
 */
 	}
-	setPowerButtonCB(sys_exit);
+	// power button: handled by calico's pmMainLoop() below
+    MP2_ThreadStart();
 
     //delay. 0x2f might not be initializied.
     IPC6->DSCT_SDHCFlag=*(u32*)0x2fFFC24;
 
     // Keep the ARM7 out of main RAM
-    while (1){
+    while (pmMainLoop()){
         ARM7_SelfCheck_Check();
         while(VsyncPassed==false){
-            swiWaitForVBlank();
+            threadWaitForVBlank();
             ARM7_SelfCheck_Check();
         }
         VsyncPassed=false;
+        
+        main_SampleDevices();
 
 		if(0 == (REG_KEYINPUT & (KEY_SELECT | KEY_START | KEY_L | KEY_R | KEY_RIGHT | KEY_DOWN))){
 			sys_exit();
@@ -181,16 +200,17 @@ int main(int argc, char ** argv)
         }
         
         if(IPC6->strpcmControl!=ESC_NOP){
+            MP2_ThreadQuiesce(); // before IRQs go off: let the decode thread finish its pass
             REG_IME=0;
             main_Proc_strpcmControl();
             REG_IME=1;
         }
     
+        // (calico port: no REG_IME=0 here -- PMIC access takes calico's SPI
+        //  lock, and blocking on it with interrupts off deadlocks the ARM7)
         if(IPC6->Brightness!=0xff){
-            REG_IME=0;
             if(isNDSLite==true) main_Proc_Brightness(IPC6->Brightness);
             IPC6->Brightness=0xff;
-            REG_IME=1;
         }
         
         if(IPC6->RequestFPGAInit==true){
@@ -266,7 +286,6 @@ int main(int argc, char ** argv)
         }
      
         if(pcapply==true){
-            REG_IME=0;
             //_consolePrintf("LCD apply: %d,%d.\n",LastLID,LCDPC_LastState);
             if(LastLID==IPC_LID_CLOSED){
                 main_Proc_LCDPowerControl(LCDPC_OFF_BOTH);
@@ -277,10 +296,9 @@ int main(int argc, char ** argv)
             }else{ 
                 main_Proc_LCDPowerControl(LCDPC_LastState);
             }
-            REG_IME=1;
         }
     } 
   
-    //return 0;
+    return 0;
 }
 

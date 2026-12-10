@@ -1,0 +1,521 @@
+00000000 a __end__
+00000000 A __sync_synchronize
+02380000 00000150 T __ds7_bootstub
+02380150 000000a2 T _blkShelterDldi
+023801f4 00000090 T __libc_init_array
+02380284 00000090 T build_argv
+02380314 00000056 T crt0ProcessLoadList
+0238036c 00000244 T crt0Startup
+023805b0 0000004c T crt0CopyMem32
+023805fc 00000058 T crt0FillMem32
+02380658 00000008 t __build_argv_from_thumb
+02380660 0000000c t __memcpy_from_thumb
+0238066c 00000010 t ___pxiInit_veneer
+0238067c 00000010 t ___threadInit_veneer
+02380690 a __loadlist_lma
+02380690 a __main_lma
+0238b750 a __loadlist_start
+0238b768 a __loadlist_end
+02e80000 a __twl_lma
+02e80000 a __twl_loadlist_lma
+02e823a4 a __twl_loadlist_start
+02e823b0 a __twl_loadlist_end
+02fcc000 t __main_start
+02fcc000 T _init
+02fcc018 t __do_global_dtors_aux
+02fcc06c t frame_dummy
+02fcc09c 000000bc t _pmJumpToNextApp
+02fcc158 00000040 t _pmJumpToBootstub
+02fcc198 000000e4 T _calloc_r
+02fcc27c 00000804 T _malloc_r
+02fcca80 0000011c T _malloc_trim_r
+02fccb9c 000002fc T _free_r
+02fcce98 00000010 W __call_exitprocs
+02fccea8 00000030 T exit
+02fcced8 00000044 T __libc_fini_array
+02fccf1c 00000020 T _exit
+02fccf3c 00000078 W _sbrk_r
+02fccfb4 T _fini
+02fccfd0 0000000c t ____syscall_exit_from_arm
+02fccfdc 0000000c t ____errno_from_arm
+02fccff0 00000200 D _impure_data
+02fcd1f0 r __EH_FRAME_BEGIN__
+02fcd1f0 r __FRAME_END__
+02fcd1f4 d __frame_dummy_init_array_entry
+02fcd1f4 d __init_array_start
+02fcd1f4 d __preinit_array_end
+02fcd1f4 d __preinit_array_start
+02fcd1f8 d __do_global_dtors_aux_fini_array_entry
+02fcd1f8 d __fini_array_start
+02fcd1f8 d __init_array_end
+02fcd1fc d __fini_array_end
+02fcd1fc t __heap_start
+02fcd1fc ? __main_bss_end
+02fcd1fc d __main_end
+02ff4000 t __heap_end
+037c0000 t __twl_start
+037c0000 00000038 T irqSet2
+037c0038 00000070 T threadIrqWait2
+037c00a8 0000009c T scfgSetMcPower
+037c0144 00000028 t _i2cSelectDevice
+037c016c 00000040 t _i2cSelectRegister
+037c01ac 00000038 t _i2cStop.part.0
+037c01e4 0000000c T _i2cSetMcuDelay
+037c01f0 000000a0 T i2cWriteRegister8
+037c0290 000000ac T i2cReadRegister8
+037c033c 00000096 t _mcuThread
+037c03d4 00000030 T mcuInit
+037c0404 00000028 T mcuStartThread
+037c042c 0000003c T mcuIrqSet
+037c0468 0000002e T mcuIssueReset
+037c0498 00000026 T mcuIssueShutdown
+037c04c0 00000054 t _cdcRawReadByte
+037c0514 0000003c t _cdcRawWriteByte
+037c0550 00000028 t _cdcSelectPage
+037c0578 0000003c T cdcReadReg
+037c05b4 00000040 T cdcWriteReg
+037c05f4 00000050 T cdcWriteRegMask
+037c0644 000000ac T cdcReadRegArray
+037c06f0 00000088 T cdcTscInit
+037c0778 0000015a T cdcTscReadTouch
+037c08d4 00000098 T cdcMicSetAmp
+037c096c 00000038 T gpioSetWlModule
+037c09a4 00000084 t _twlblkAesPrepare
+037c0a28 0000003c t _twlblkAesDmaXferRecv
+037c0a64 0000003c t _twlblkAesDmaXferSend
+037c0aa0 00000018 t _sdmcIrqHandler
+037c0ab8 00000038 t _twlblkAesDmaFinish.isra.0
+037c0af0 000000ac t _twlblkAesDmaWrite
+037c0b9c 000000ac t _twlblkAesDmaRead
+037c0c48 00000070 t _twlblkDmaWrite
+037c0cb8 00000070 t _twlblkDmaRead
+037c0d28 000000a8 T twlblkInit
+037c0dd0 00000050 T twlSdInit
+037c0e20 000000d8 T twlNandInit
+037c0ef8 00000008 T twlSdIsInserted
+037c0f00 00000044 T twlSdReadSectors
+037c0f44 00000044 T twlSdWriteSectors
+037c0f88 00000044 T twlNandReadSectors
+037c0fcc 00000044 T twlNandWriteSectors
+037c1010 00000090 T twlNandReadSectorsAes
+037c10a0 00000090 T twlNandWriteSectorsAes
+037c1130 00000004 T svcSha1CalcTWL
+037c1134 00000084 t tmioAckPortCardIrq.part.0
+037c11b8 000000b0 T tmioInit
+037c1268 0000025c T tmioIrqHandler
+037c14c4 000003b0 T tmioThreadMain
+037c1874 00000088 T tmioTransact
+037c18fc 00000090 T tmioXferRecvByCpu
+037c198c 00000048 T tmioDecodeTranSpeed
+037c19d4 0000006c t _sdmmcTransact
+037c1a40 00000068 t _sdmmcCardReadWriteSectors
+037c1aa8 0000051c T sdmmcCardInit
+037c1fc4 000001d4 T sdmmcCardInitFromState
+037c2198 00000138 T sdmmcCardDumpState
+037c22d0 00000020 T sdmmcCardReadSectors
+037c22f0 00000020 T sdmmcCardWriteSectors
+037c2310 0000000c t __mailboxRecv_from_arm
+037c231c 0000000c t __threadSleepTicks_from_arm
+037c2328 0000000c t __mailboxTrySend_from_arm
+037c2334 0000000c t __irqSet2_from_arm
+037c2340 00000008 t ____aeabi_uidiv_from_thumb
+037c2348 0000000c t __svcSha1CalcTWL_from_arm
+037c2354 0000000c t __threadPrepare_from_arm
+037c2360 0000000c t __threadStart_from_arm
+037c2388 00000010 t multipliers.0
+037c2398 00000008 t units.1
+037c23a0 t __twl_end
+037c23a0 00000001 d s_cdcCurPage
+037c23a4 00000004 b s_i2cMcuDelay
+037c23a8 00000004 b s_i2cDelay
+037c23ac 00000004 B g_i2cMutex
+037c23b0 00000020 b s_mcuIrqTable
+037c23d0 00000200 b s_mcuThreadStack
+037c25d0 00000070 b s_mcuThread
+037c2640 00000001 B g_mcuPwrBtnState
+037c2644 00000010 b s_sdmcNandAesIv
+037c2654 00000038 b s_sdmcDevNand
+037c268c 00000038 b s_sdmcDevSd
+037c26c8 00000400 b s_sdmcThreadStack
+037c2ac8 00000070 b s_sdmcThread
+037c2b38 00000010 b s_sdmcCtlBuf
+037c2b48 00000028 b s_sdmcCtl
+037c2b70 00000008 b s_tmioTxEndQueue
+037c2b78 00000008 b s_tmioIrqQueue
+037c2b80 b __twl_bss_end
+037f8000 t __wram_start
+037f8000 000004c0 T main
+037f84c0 00000034 T PM_GetRegister(int)
+037f84f4 00000040 T PM_SetRegister(int, int)
+037f8534 00000050 T a7lcd_select(int)
+037f8584 00000050 T a7led(int)
+037f85d4 0000004c T a7poff()
+037f8620 00000014 t ipc6SetupHandler(void*, unsigned long)
+037f8634 0000005c T ipc6InitARM7
+037f8690 00000034 T ipc6NotifyARM9
+037f86c4 000000d8 t startSound(int, void const*, unsigned long, unsigned char, unsigned char, unsigned char, unsigned char)
+037f879c 00000030 t getFreeSoundChannel()
+037f87cc 00000024 t stopSound()
+037f87f0 000000b0 t InterruptHandler_Timer1_SetSwapChannel()
+037f88a0 00000004 t InterruptHandler_Timer1_Null()
+037f88a4 00000118 t InterruptHandler_VBlank()
+037f89bc 000001b4 t main_Proc_CheckSoundCode()
+037f8b70 00000138 t reboot()
+037f8ca8 00000184 t main_InitAll()
+037f8e2c 00000100 t main_SampleDevices()
+037f8f2c 0000008c t FPGA_strpcmStop()
+037f8fb8 000000f8 t strpcmStop()
+037f90b0 00000554 t main_Proc_strpcmControl()
+037f9604 0000002c t main_Proc_Brightness(unsigned long)
+037f9630 00000090 t main_Proc_LCDPowerControl(ELCDPC)
+037f96c0 00000058 T VolNoAGC(short*, short*, unsigned long, long)
+037f96cc t VolNoAGC_loop
+037f9720 000000d4 t InterruptHandler_Timer1_ApplyVolume(short*, short*, unsigned long)
+037f97f4 00000074 T VolUseAGC(short*, short*, unsigned long, long)
+037f9804 t VolUseAGC_loop
+037f9870 00000130 t InterruptHandler_Timer1_ApplyVolumeWithAGC(short*, short*, unsigned long)
+037f99a0 00000270 t MP2_ThreadMain(void*)
+037f9c10 00000180 T CallBackIRQ_strpcmUpdate()
+037f9d90 00000024 t InterruptHandler_Timer1_MP2()
+037f9db4 00000210 t InterruptHandler_Timer1_PCMx4()
+037f9e44 t InterruptHandler_Timer1_PCMx4_OverSampling_Loop
+037f9fc4 000001c4 t InterruptHandler_Timer1_PCMx2()
+037fa054 t InterruptHandler_Timer1_PCMx2_OverSampling_Loop
+037fa188 0000012c t InterruptHandler_Timer1_PCMx1()
+037fa1f0 t InterruptHandler_Timer1_PCMx1_OverSampling_Loop
+037fa2b4 000002c8 t FPGA_InterruptHandler_Timer1()
+037fa57c 000000b0 T pcm1770_set_volume(int, int)
+037fa62c 0000002c T pcm1770_set_volumemute(bool)
+037fa658 000000b0 T pcm1770_setup()
+037fa708 00000044 T RAWPCM_Start_48kHzBypass()
+037fa74c 00000034 T RAWPCM_Stop()
+037fa780 0000001c T hp_sense_switch()
+037fa79c 000000c8 T FileSys_MP2_fread
+037fa864 0000000c T SetMemoryMode
+037fa870 00000014 T SetMemoryMode_End
+037fa884 00000088 T safemalloc
+037fa90c 00000034 T safefree
+037fa940 0000001c T MemSet16DMA3
+037fa95c 00000008 T PrintFreeMem
+037fa964 00000178 t output
+037faadc 00000008 t error
+037faae4 000000c8 t input
+037fabac 000002bc t madusr_decode_exec
+037fae68 0000017c T UpdateMP2
+037fafe4 000000b0 T FreeMP2
+037fb094 00000168 T StartMP2
+037fb1fc 00000028 T MP2_GetChannelCount
+037fb224 00000008 T MP2_GetSamplePerFrame
+037fb22c 0000000c T mad_bit_init
+037fb238 00000028 T mad_bit_length
+037fb260 00000014 T mad_bit_nextbyte
+037fb274 00000058 T mad_bit_skip
+037fb2cc 000000b4 T mad_bit_read
+037fb380 00000050 T mad_decoder_init
+037fb3d0 00000008 T mad_decoder_finish
+037fb3d8 00000228 t decode_header
+037fb600 0000004c T mad_frame_init
+037fb64c 00000004 T mad_frame_finish
+037fb650 0000044c T mad_header_decode
+037fba9c 000000d4 T mad_frame_decode
+037fbb70 000000ec t II_samples
+037fbc5c 00000898 T mad_layer_II
+037fc4f4 0000005c T mad_stream_init
+037fc550 00000038 T mad_stream_finish
+037fc588 0000002c T mad_stream_buffer
+037fc5b4 00000088 T mad_stream_sync
+037fc63c 00000028 T mad_synth_mute
+037fc664 00000034 T mad_synth_init
+037fc698 00001538 T mad_synth_frame
+037fdbd0 00000034 T irqSet
+037fdc04 0000001e t _threadTickTask
+037fdc24 00000072 T threadExit
+037fdc98 00000080 T _threadInit
+037fdd18 000000ba T threadPrepare
+037fddd4 0000006a T threadStart
+037fde40 0000007a T threadYield
+037fdebc 00000070 T threadIrqWait
+037fdf2c 0000004a T threadSleepTicks
+037fdf78 00000078 T threadSwitchTo
+037fdff0 000000c8 T threadBlock
+037fe0b8 00000100 T threadUnblockOneByValue
+037fe1b8 000000f4 T threadUnblockAllByValue
+037fe2ac 000000f8 T threadUnblockAllByMask
+037fe3a4 000000f4 T threadUpdateDynamicPrio
+037fe498 000000cc t threadRemoveWaiter
+037fe564 000000ca T mutexLock
+037fe630 00000076 T mutexUnlock
+037fe6a8 0000004c T armCopyMem32
+037fe6f4 00000058 T armFillMem32
+037fe74c 0000002c T armContextSave
+037fe778 00000020 T armContextLoad
+037fe77c T armContextLoadFromSvc
+037fe798 00000014 T armIrqLockByPsr
+037fe7ac 00000014 T armIrqUnlockByPsr
+037fe7c0 00000004 T svcWaitByLoop
+037fe7c4 00000004 T svcHalt
+037fe7c8 00000004 T svcSleep
+037fe7cc 00000004 T svcSoundBias
+037fe7d0 00000004 T svcGetCRC16
+037fe7d4 00000006 T svcCustomHalt
+037fe7da 0000000c t _pxiMailboxHandler
+037fe7e6 00000002 W _pxiRecvUnhandled
+037fe7e8 000000c0 t _pxiRecvIrqHandler
+037fe8a8 00000054 T _pxiInit
+037fe8fc 00000012 T pxiWaitForPing
+037fe910 00000054 T pxiSetHandler
+037fe964 00000014 T pxiSetMailbox
+037fe978 00000020 T pxiWaitRemote
+037fe998 0000003c T pxiSendPacket
+037fe9d4 0000002a t _pmCallEventHandlers
+037fea00 00000024 T pmPrepareToReset
+037fea24 000000c0 t _pmPxiThreadMain
+037feae4 0000001c t _pmResetPxiHandler
+037feb00 00000002 W systemErrorExit
+037feb04 000000c0 T pmInit
+037febc4 00000014 T pmShouldReset
+037febd8 00000010 T pmIsSleepAllowed
+037febe8 00000030 T pmHasResetJumpTarget
+037fec18 000000f2 T __syscall_exit
+037fed0c 000000de T pmEnterSleep
+037fedec 00000088 T pmMainLoop
+037fee74 00000010 t _rtcUpdateTask
+037fee84 000000b4 T rtcReadRegister
+037fef38 000000b0 T rtcWriteRegister
+037fefe8 00000094 T rtcInit
+037ff07c 00000036 T rtcReadDateTime
+037ff0b4 00000060 T rtcDateTimeToUnix
+037ff114 00000040 T rtcSyncTime
+037ff154 00000030 t _pmicSpiBegin
+037ff184 00000040 T pmicWriteRegister
+037ff1c4 00000048 T pmicReadRegister
+037ff20c 00000022 T pmicIssueShutdown
+037ff230 00000060 t _envValidateUserSettings
+037ff290 000000a6 t _envLoadUserSettings
+037ff338 00000020 T envReadNvramSettings
+037ff358 00000068 T pmGetBatteryState
+037ff3c0 00000034 T pmSetPowerLed
+037ff3f4 00000044 T pmSoundSetAmpPower
+037ff438 00000060 T pmMicSetAmp
+037ff498 0000002c T pmReadNvram
+037ff4c4 00000028 T touchStartServer
+037ff4ec 000000b4 T touchLoadCalibration
+037ff5a0 0000003c T touchInit
+037ff5dc 0000011c T touchRead
+037ff6f8 00000088 t _touchSrvThreadMain
+037ff780 0000005c T blkInit
+037ff7dc 00000046 T blkDevIsPresent
+037ff824 0000005e T blkDevInit
+037ff884 0000007a T blkDevReadSectors
+037ff900 0000007a T blkDevWriteSectors
+037ff97c 000000a2 t _blkPxiThread
+037ffa20 0000001c t _tickCountIsr
+037ffa3c 00000070 T tickInit
+037ffaac 0000004c T tickGetCount
+037ffaf8 00000044 t _tickTaskSchedule
+037ffb3c 00000076 t _tickTaskIsr
+037ffbb4 0000007c T tickTaskStart
+037ffc30 00000054 T tickTaskStop
+037ffc84 0000006c T mailboxTrySend
+037ffcf0 00000066 T mailboxRecv
+037ffd58 0000000c T __syscall_getreent
+037ffd64 00000018 T __errno
+037ffd7c 00000028 T __syscall_lock_acquire_recursive
+037ffda4 00000016 T __syscall_lock_release_recursive
+037ffdbc 0000014c T __irq_handler
+037fff08 00000028 t _nvramSpiBegin
+037fff30 00000050 T nvramWaitReady
+037fff80 000000a0 T nvramReadDataBytes
+03800020 00000054 t _tscPowerDownBetweenConversions
+03800074 00000138 t _tscTryReadChannel
+038001ac 0000002c t _tscDetectTouch
+038001d8 0000000c T tscInit
+038001e4 00000084 T tscReadTouch
+03800268 00000012 T __gnu_thumb1_case_sqi
+0380027c 00000012 T __gnu_thumb1_case_uqi
+03800290 t .udivsi3_skip_div0_test
+03800290 T __aeabi_uidiv
+03800290 000000f4 T __udivsi3
+03800384 00000020 T __aeabi_uidivmod
+038003a4 T __aeabi_idiv
+038003a4 00000128 T __divsi3
+038003ac t .divsi3_skip_div0_test
+038004cc 00000020 T __aeabi_idivmod
+038004ec 00000004 W __aeabi_idiv0
+038004ec 00000004 W __aeabi_ldiv0
+038004f0 00000014 T __bswapsi2
+03800504 00000124 T memcpy
+03800628 0000002c T calloc
+03800654 000000f4 T memset
+03800748 00000024 T free
+0380076c 000001b4 T memmove
+03800920 00000018 T __malloc_lock
+03800938 00000018 T __malloc_unlock
+03800950 00000030 T __getreent
+03800980 00000020 T __libc_lock_acquire_recursive
+038009a0 00000020 T __libc_lock_release_recursive
+038009c0 0000000c t __mutexLock_from_arm
+038009cc 0000000c t __pmicWriteRegister_from_arm
+038009d8 00000008 t __memcpy_from_thumb
+038009e0 0000000c t __touchStartServer_from_arm
+038009ec 0000000c t __rtcSyncTime_from_arm
+038009f8 0000000c t __envReadNvramSettings_from_arm
+03800a04 0000000c t __pmMainLoop_from_arm
+03800a10 0000000c t __mutexUnlock_from_arm
+03800a1c 00000008 t __twlNandWriteSectors_from_thumb
+03800a24 00000008 t ____aeabi_idiv_from_thumb
+03800a2c 0000000c t ____syscall_getreent_from_arm
+03800a38 00000008 t __twlSdWriteSectors_from_thumb
+03800a40 00000008 t __memset_from_thumb
+03800a48 0000000c t __svcSoundBias_from_arm
+03800a54 00000008 t __twlNandReadSectorsAes_from_thumb
+03800a5c 00000008 t __twlSdInit_from_thumb
+03800a64 0000000c t __blkInit_from_arm
+03800a70 0000000c t __pmicReadRegister_from_arm
+03800a7c 00000008 t __twlNandInit_from_thumb
+03800a84 00000008 t __twlSdIsInserted_from_thumb
+03800a8c 00000008 t __twlNandWriteSectorsAes_from_thumb
+03800a94 00000008 t __twlSdReadSectors_from_thumb
+03800a9c 0000000c t ____syscall_lock_release_recursive_from_arm
+03800aa8 0000000c t __pmInit_from_arm
+03800ab4 0000000c t __threadIrqWait_from_arm
+03800ac0 00000008 t __twlNandReadSectors_from_thumb
+03800ac8 0000000c t __touchInit_from_arm
+03800ad4 0000000c t __threadStart_from_arm
+03800ae0 0000000c t __rtcReadDateTime_from_arm
+03800aec 0000000c t __pmSoundSetAmpPower_from_arm
+03800af8 0000000c t ____syscall_lock_acquire_recursive_from_arm
+03800b04 0000000c t __threadYield_from_arm
+03800b10 0000000c t __threadPrepare_from_arm
+03800b1c 00000008 t __twlblkInit_from_thumb
+03800b24 0000000c t __irqSet_from_arm
+03800b30 0000000c t __pxiSetHandler_from_arm
+03800b3c 0000000c t __rtcInit_from_arm
+03800bb4 00000200 t LogVolume
+03800db4 0000000c t decoder_table
+03800dc0 0000000c t samplerate_table
+03800dcc 0000012c t bitrate_table
+03800efc 000000cc t qc_table
+03800fc8 0000005a t offset_table
+03801024 00000020 t bitalloc_table
+03801044 000000b4 t sbquant_table
+038010f8 00000100 t sf_table
+038011f8 00000880 t D
+03801a78 00000018 t s_monthDayOffsets.0
+03801a90 00000004 d main::LastLID
+03801a94 00000001 d Cached_ExternalPower
+03801a98 00000004 D __malloc_sbrk_base
+03801a9c 00000004 D __malloc_trim_threshold
+03801aa0 00000408 D __malloc_av_
+03801ea8 00000004 D _impure_ptr
+03801eac d __wram_end
+03801eac 00000004 d InputBuffer
+03801eb0 00000004 d outofs
+03801eb4 00000004 d outrbuf
+03801eb8 00000004 d outlbuf
+03801ebc 00000001 d EndFlag
+03801ec0 00000004 d pMadDecoder
+03801ec4 b completed.1
+03801ec8 b object.0
+03801ee0 00000004 b s_ipc6Addr
+03801ee4 00000004 B g_pIPC6
+03801ee8 00000002 b LCDPC_LastState
+03801eec 00000004 b main_SampleDevices()::slowcount
+03801ef0 00000007 b Cached_RTC
+03801ef8 00000002 b Cached_TouchY
+03801efa 00000002 b Cached_TouchX
+03801efc 00000001 b Cached_PenDown
+03801efd 00000001 b strpcmPlayFlag
+03801efe 00000001 b isNDSLite
+03801f00 00000004 b snd_click_long_c_bin
+03801f04 00000004 b snd_click_short_c_bin
+03801f08 00000001 b VsyncPassed
+03801f0c 00000004 b NDSType
+03801f10 0000012c b CSE_Data
+0380203c 00000004 b CSE_Count
+03802040 00000004 b CSE_Index
+03802044 00000004 b CSE_Volume
+03802048 00001000 b s_mp2ThreadStack
+03803048 00000070 b s_mp2Thread
+038030b8 00000004 b s_mp2Ticks
+038030bc 00000001 b s_mp2Busy
+038030bd 00000001 b s_mp2Active
+038030c0 00000004 b agc
+038030c4 00000004 b strpcmLastR
+038030c8 00000004 b strpcmLastL
+038030cc 00000004 b strpcmR1
+038030d0 00000004 b strpcmR0
+038030d4 00000004 b strpcmL1
+038030d8 00000004 b strpcmL0
+038030dc 00000002 b strpcmFormat
+038030e0 00000004 b strpcmSamples
+038030e4 00000004 b strpcmFreq
+038030e8 00000004 b strpcmCursorFlag
+038030ec 00000004 b pFPGA_SendBuf
+038030f0 00000004 b FPGA_AddFix16
+038030f4 00000004 b FPGA_CurFix16
+038030f8 00000002 b FPGA_CurR
+038030fa 00000002 b FPGA_CurL
+038030fc 00000002 b FPGA_LastR
+038030fe 00000002 b FPGA_LastL
+03803100 00000004 b FPGA_ReadBufSize
+03803104 00000004 b FPGA_ReadBufPos
+03803108 00000004 b pFPGA_ReadBuf
+0380310c 00000004 b FPGA_LastWritePos
+03803110 00000001 b EnableFPGA
+03803114 00000004 b VolumeR
+03803118 00000004 b VolumeL
+0380311c 00000001 b VolumeMute
+03803120 00000004 b VRAMTopAddress
+03803124 00000001 B MappedVRAM
+03803128 00000008 b s_sleepThreads
+03803130 00000008 b s_joinThreads
+03803138 00000070 b s_idleThread
+038031a8 00000070 b s_mainThread
+03803218 00000100 B __irq_table
+03803318 00000024 B __sched_state
+0380333c 00000001 B g_cdcIsTwlMode
+0380333d 00000001 B g_isTwlMode
+03803340 000001f0 b s_pxiChannels
+03803530 00000004 b s_pxiRecvState
+03803534 00000008 b s_pxiRecvQueue
+0380353c 00000004 b s_pxiSendMutex
+03803540 00000200 b s_pmPxiThreadStack
+03803740 00000070 b s_pmPxiThread
+038037b0 0000000c b s_pmState
+038037bc 00000010 b s_rtcUpdateTask
+038037cc 00000004 b s_rtcMutex
+038037d0 00000004 B g_spiMutex
+038037d8 00000100 b s_touchSrvThreadStack
+038038d8 00000070 b s_touchSrvThread
+03803948 0000001c b s_touchState
+03803968 00000400 b s_blkPxiThreadStack
+03803d68 00000070 b s_blkPxiThread
+03803dd8 00000020 b s_blkPxiMailboxData
+03803df8 00000008 b s_blkPxiMailbox
+03803e00 00000001 b s_blkHasTwl
+03803e04 00000004 b s_dldiDiscIface
+03803e08 00000004 b s_firstTask
+03803e10 00000008 b s_highTickCount
+03803e18 00000001 b s_tickInit
+03803e1c 00000008 b s_mailboxRecvQueue
+03803e24 00000004 b s_defaultErrno.0
+03803e28 00000001 b touching.0
+03803e2c 00000028 B __malloc_current_mallinfo
+03803e54 00000004 B __malloc_max_total_mem
+03803e58 00000004 B __malloc_max_sbrked_mem
+03803e5c 00000004 B __malloc_top_pad
+03803e60 0000000c b __malloc_recursive_mutex
+03803e6c 00000004 B fake_heap_start
+03803e70 00000004 B fake_heap_end
+03803e74 00000004 b heap_start.0
+03803e78 00000168 B __sf
+03803fe0 00000004 B __stdio_exit_handler
+03803fe4 b __wram_bss_end
+0380f000 t __sys_start
+0380fe80 a __sp_usr
+0380ff80 a __sp_irq
+0380ffc0 a __irq_flags2
+0380ffc0 a __sp_svc
+0380fff8 a __irq_flags
+0380fffc a __irq_vector

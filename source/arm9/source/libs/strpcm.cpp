@@ -53,10 +53,8 @@ static CODE_IN_ITCM_Global void InterruptHandler_VBlank(void)
 {
   ARM7_SelfCheck_Check();
   
-  {
-    u64 *p=(u64*)NULL;
-    if(*p!=NULLSTR64bit) IlligalWritedNullPointer_Check((u32)-1);
-  }
+  // (NULL-canary check removed: GCC compiles a read of *(u64*)NULL into a
+  //  trap instruction, which crashed this IRQ handler on its first call)
   
   VBlankPassedFlag=true;
   VBlankPassedCount++;
@@ -68,6 +66,7 @@ static CODE_IN_ITCM_Global void InterruptHandler_VBlank(void)
   if(VBlank_AutoFlip==true) pScreenMain->FlipForVSyncAuto();
   
   _consolePrintServer();
+  
 }
 
 void VBlank_AutoFlip_Enabled(void)
@@ -89,6 +88,7 @@ extern void IRQSYNC_MP2_fread(void);
 
 static CODE_IN_ITCM_Global void InterruptHandler_IPC_SYNC(void)
 {
+  if(IPC6==NULL) return;
 //  _consolePrintf("CallIPC(%d)\n",IPC6->IR);
   switch(IPC6->IR){
     case IR_NULL: {
@@ -124,53 +124,34 @@ static CODE_IN_ITCM_Global void InterruptHandler_IPC_SYNC(void)
   IPC6->IR=IR_NULL;
 }
 
-extern "C" {
-extern struct IntTable irqTable[16];
-}
 
 #include "snd_click_short_c_bin.h"
 #include "snd_click_long_c_bin.h"
 
 DATA_IN_IWRAM_MainPass void InitInterrupts(void)
 {
-  REG_IME = 0;
-  irqInit();
+  // libnds 2 / calico port: calico owns the IRQ dispatcher and the PXI FIFO.
+  // The ARM7 "IPC sync" doorbell is now a PXI user channel; the handler
+  // still runs in IRQ mode and dispatches on IPC6->IR exactly as before.
+  ipc6InitARM9();
   
-  IPC6->StartFlagARM9 = 1;
-  while(IPC6->StartFlagARM7==0);
-  fifoInit();
-
-  fifoSendAddress(FIFO_USER_01, (void *)snd_click_short_c_bin);
-  fifoSendAddress(FIFO_USER_02, (void *)snd_click_long_c_bin);
-    
-  fifoSetValue32Handler(FIFO_PM, systemValueHandler, 0);
-  fifoSetDatamsgHandler(FIFO_SYSTEM, systemMsgHandler, 0);
-
-  if(REG_DSIMODE) {
-	  fifoSendValue32(FIFO_PM,PM_DSI_HACK);
-  }
-  	
-  irqSet(IRQ_VBLANK,InterruptHandler_VBlank);
-  irqSet(IRQ_IPC_SYNC,InterruptHandler_IPC_SYNC);
-  irqEnable(IRQ_VBLANK | IRQ_IPC_SYNC);
-  
-  REG_IPC_SYNC=IPC_SYNC_IRQ_ENABLE;
+  IPC6->ClickShortAddr=(u32)snd_click_short_c_bin;
+  IPC6->ClickLongAddr=(u32)snd_click_long_c_bin;
+  DC_FlushRange((void*)snd_click_short_c_bin,snd_click_short_c_bin_Size);
+  DC_FlushRange((void*)snd_click_long_c_bin,snd_click_long_c_bin_Size);
   
   VBlankPassedFlag=false;
   VBlankPassedCount=0;
-
-  if(VerboseDebugLog==true){
-    _consolePrint("IRQ jump table.\n");
-    u32 *p=(u32*)irqTable;
-    while(1){
-      if(p[1]==0) break;
-      _consolePrintf("adr=0x%x trig=%x\n",p[0],p[1]);
-      p+=2;
-    }
-    _consolePrint("----------\n");
-  }
   
-  REG_IME = 1;
+  irqSet(IRQ_VBLANK,InterruptHandler_VBlank);
+  lcdSetIrqMask(DISPSTAT_IE_VBLANK,DISPSTAT_IE_VBLANK); // calico: DISPSTAT is not set up for us
+  irqEnable(IRQ_VBLANK);
+  // ARM7 -> ARM9 doorbell: hardware IPC SYNC IRQ (kept off the PXI FIFO).
+  irqSet(IRQ_IPC_SYNC,InterruptHandler_IPC_SYNC);
+  REG_IPC_SYNC|=IPC_SYNC_IRQ_ENABLE;
+  irqEnable(IRQ_IPC_SYNC);
+  
+  IPC6->StartFlagARM9 = 1;
 }
 
 void strpcmStart(bool FastStart,u32 SampleRate,u32 SamplePerBuf,u32 ChannelCount,EstrpcmFormat strpcmFormat)

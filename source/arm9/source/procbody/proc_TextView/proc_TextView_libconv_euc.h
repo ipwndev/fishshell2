@@ -2,6 +2,8 @@
 static u32 libconv_EUC_CheckErrorCharsCount(u8 *pbuf,u32 bufsize,CglFont *pFont)
 {
     TEUC2Unicode *ps2u=&EUC2Unicode;
+    // EUC tables are only loaded for Japanese setups; treat as "not EUC".
+    if((ps2u->panktbl==NULL)||(ps2u->ps2utbl==NULL)) return(0x7ffffffe);
   
     //bool inHalfKana=false;
     u32 errcnt=0;
@@ -39,6 +41,7 @@ static u32 libconv_EUC_CheckErrorCharsCount(u8 *pbuf,u32 bufsize,CglFont *pFont)
 static void libconv_EUC_DetectReturnCode(u8 *pbuf,u32 bufsize)
 {
     TEUC2Unicode *ps2u=&EUC2Unicode;
+    if((ps2u->panktbl==NULL)||(ps2u->ps2utbl==NULL)) return;
   
     u8 *pbufterm=&pbuf[bufsize];
   

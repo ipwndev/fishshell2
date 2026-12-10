@@ -131,42 +131,42 @@ static CODE_IN_ITCM_DPG void MC_put_xy_8_arm (uint8_t * dest, const uint8_t * re
 
 static void MC_avg_o_16_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_o_16_c(dest, ref, stride, height);
+  MC_avg_o_16_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 static void MC_avg_x_16_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_x_16_c(dest, ref, stride, height);
+  MC_avg_x_16_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 static void MC_avg_y_16_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_y_16_c(dest, ref, stride, height);
+  MC_avg_y_16_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 static void MC_avg_xy_16_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_xy_16_c(dest, ref, stride, height);
+  MC_avg_xy_16_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 static void MC_avg_o_8_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_o_8_c(dest, ref, stride, height);
+  MC_avg_o_8_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 static void MC_avg_x_8_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_x_8_c(dest, ref, stride, height);
+  MC_avg_x_8_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 static void MC_avg_y_8_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_y_8_c(dest, ref, stride, height);
+  MC_avg_y_8_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 static void MC_avg_xy_8_arm (uint8_t * dest, const uint8_t * ref, int stride, int height)
 {
-//  MC_avg_xy_8_c(dest, ref, stride, height);
+  MC_avg_xy_8_c(dest, ref, stride, height); // B-frame averaging (was disabled)
 }
 
 DATA_IN_MTCM_SET MPEG2_MC_EXTERN (arm)

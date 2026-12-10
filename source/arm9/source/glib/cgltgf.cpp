@@ -68,7 +68,7 @@ int CglTGF::GetHeight(void) const
   return(Height);
 }
 
-u32 CglTGF_BitBlt_Body(const u16 *pdata,const u16 *pBuf,const u32 Width)
+__attribute__((naked,noinline)) u32 CglTGF_BitBlt_Body(const u16 *pdata,const u16 *pBuf,const u32 Width)
 {
 	asm volatile (
 	"REG_pdata .req r0 \n\t"
@@ -218,12 +218,13 @@ u32 CglTGF_BitBlt_Body(const u16 *pdata,const u16 *pBuf,const u32 Width)
 	".word CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny \n\t"
 	".word CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny \n\t"
 	".word CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_AlphaAny,CglTGF_BitBlt_Alpha31 \n\t"
-	:::"memory"
+	
 	);
 }
 
 void CglTGF::BitBlt(CglCanvas *pDestCanvas,const int nDestLeft,const int nDestTop) const
 {
+  if((pdata==NULL)||(pDestCanvas==NULL)) return; // calico: NULL page is not readable
   u16 *_pdata=pdata; 
   u16 *pBuf=pDestCanvas->GetVRAMBuf();
   pBuf=&pBuf[(nDestTop*pDestCanvas->GetWidth())+nDestLeft];
@@ -244,17 +245,18 @@ void CglTGF::BitBlt(CglCanvas *pDestCanvas,const int nDestLeft,const int nDestTo
 
 void CglTGF::BitBltLimitY(CglCanvas *pDestCanvas,const int nDestLeft,const int nDestTop,const int nHeight,const int nSrcTop) const
 {
+  if((ppLineOffsets==NULL)||(pDestCanvas==NULL)) return; // calico: NULL page is not readable
+  if(nSrcTop<0) return;
+  if(Height<=nSrcTop) return;
+  if(nHeight<=0) return;
+  if(Height<nHeight) return;
+  
   u16 *_pdata=ppLineOffsets[nSrcTop];
   u16 *pBuf=pDestCanvas->GetVRAMBuf();
   pBuf=&pBuf[(nDestTop*pDestCanvas->GetWidth())+nDestLeft];
   
   u32 DestWidth=pDestCanvas->GetWidth();
   u32 DestHeight=pDestCanvas->GetHeight();
-  
-  if(nSrcTop<0) return;
-  if(Height<=nSrcTop) return;
-  if(nHeight<=0) return;
-  if(Height<nHeight) return;
 
   u32 drawHeight=nHeight;
   if((nDestTop+drawHeight)>DestHeight) drawHeight=DestHeight-nDestTop;

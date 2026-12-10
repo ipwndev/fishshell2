@@ -46,7 +46,7 @@ CODE_IN_AfterSystem static __attribute__ ((noinline)) void Proc_Trigger(u32 Init
   }
    
   {
-	if((IPC6->XYButtons&KEY_TOUCH)!=0){
+	if(g_TouchPressed){ // calico port: touch comes from touchRead()
 		hppress=true;
 		TriggerType=ETT_Touch;
 	}

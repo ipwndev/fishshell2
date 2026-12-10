@@ -1707,21 +1707,21 @@ static __attribute__ ((noinline)) void PCH_Render_Loop(int ch,u32 FreqAddFix16,s
 				REG_tmp1 = REG_0xffff - FreqCurFix16;
 				asm volatile (
 					"smlawb %0,%1,%2,%0 \n\t"
-					:"=r"(REG_tmp0), "=r"(REG_tmp1)
-					:[LastSampleData]"r"(LastSampleData)
+					:"+r"(REG_tmp0)
+					:"r"(REG_tmp1), "r"(LastSampleData)
 					:
 				);
 				FreqCurFix16 += FreqAddFix16;
 				asm (
 					"smlawb %0, %1, %2, %0 \n\t"
-					:"=r"(REG_sl), "=r"(lvol)
-					:"r"(REG_tmp0)
+					:"+r"(REG_sl)
+					:"r"(lvol), "r"(REG_tmp0)
 					:
 				);
 				asm (
 					"smlawb %0, %1, %2, %0 \n\t"
-					:"=r"(REG_sr), "=r"(rvol)
-					:"r"(REG_tmp0)
+					:"+r"(REG_sr)
+					:"r"(rvol), "r"(REG_tmp0)
 					:
 				);
 				*pbuf++ = REG_sl;
@@ -1769,21 +1769,21 @@ lp_end:
 			REG_tmp1 = REG_0xffff - FreqCurFix16;
 			asm volatile (
 				"smlawb %0,%1,%2,%0 \n\t"
-				:"=r"(REG_tmp0), "=r"(REG_tmp1)
-				:[LastSampleData]"r"(LastSampleData)
+				:"+r"(REG_tmp0)
+				:"r"(REG_tmp1), "r"(LastSampleData)
 				:
 			);
 			FreqCurFix16 += FreqAddFix16;
 			asm (
 				"smlawb %0, %1, %2, %0 \n\t"
-				:"=r"(REG_sl), "=r"(lvol)
-				:"r"(REG_tmp0)
+				:"+r"(REG_sl)
+				:"r"(lvol), "r"(REG_tmp0)
 				:
 			);
 			asm (
 				"smlawb %0, %1, %2, %0 \n\t"
-				:"=r"(REG_sr), "=r"(rvol)
-				:"r"(REG_tmp0)
+				:"+r"(REG_sr)
+				:"r"(rvol), "r"(REG_tmp0)
 				:
 			);
 			*pbuf++ = REG_sl;
@@ -1843,21 +1843,21 @@ lp_end:
 				REG_tmp1 = REG_0xffff - FreqCurFix16;
 				asm volatile (
 					"smlawb %0,%1,%2,%0 \n\t"
-					:"=r"(REG_tmp0), "=r"(REG_tmp1)
-					:[LastSampleData]"r"(LastSampleData)
+					:"+r"(REG_tmp0)
+					:"r"(REG_tmp1), "r"(LastSampleData)
 					:
 				);
 				FreqCurFix16 += FreqAddFix16;
 				asm (
 					"smlawb %0, %1, %2, %0 \n\t"
-					:"=r"(REG_sl), "=r"(lvol)
-					:"r"(REG_tmp0)
+					:"+r"(REG_sl)
+					:"r"(lvol), "r"(REG_tmp0)
 					:
 				);
 				asm (
 					"smlawb %0, %1, %2, %0 \n\t"
-					:"=r"(REG_sr), "=r"(rvol)
-					:"r"(REG_tmp0)
+					:"+r"(REG_sr)
+					:"r"(rvol), "r"(REG_tmp0)
 					:
 				);
 				*pbuf++ = REG_sl;
@@ -1902,21 +1902,21 @@ lp_end2:
 			REG_tmp1 = REG_0xffff - FreqCurFix16;
 			asm volatile (
 				"smlawb %0,%1,%2,%0 \n\t"
-				:"=r"(REG_tmp0), "=r"(REG_tmp1)
-				:[LastSampleData]"r"(LastSampleData)
+				:"+r"(REG_tmp0)
+				:"r"(REG_tmp1), "r"(LastSampleData)
 				:
 			);
 			FreqCurFix16 += FreqAddFix16;
 			asm (
 				"smlawb %0, %1, %2, %0 \n\t"
-				:"=r"(REG_sl), "=r"(lvol)
-				:"r"(REG_tmp0)
+				:"+r"(REG_sl)
+				:"r"(lvol), "r"(REG_tmp0)
 				:
 			);
 			asm (
 				"smlawb %0, %1, %2, %0 \n\t"
-				:"=r"(REG_sr), "=r"(rvol)
-				:"r"(REG_tmp0)
+				:"+r"(REG_sr)
+				:"r"(rvol), "r"(REG_tmp0)
 				:
 			);
 			*pbuf++ = REG_sl;
@@ -1994,21 +1994,21 @@ static __attribute__ ((noinline)) void PCH_Render_Bulk(int ch,u32 FreqAddFix16,s
 		REG_tmp1 = REG_0xffff - FreqCurFix16;
 		asm volatile (
 			"smlawb %0,%1,%2,%0 \n\t"
-			:"=r"(REG_tmp0), "=r"(REG_tmp1)
-			:[LastSampleData]"r"(LastSampleData)
+			:"+r"(REG_tmp0)
+			:"r"(REG_tmp1), "r"(LastSampleData)
 			:
 		);
 		FreqCurFix16 += FreqAddFix16;
 		asm (
 			"smlawb %0, %1, %2, %0 \n\t"
-			:"=r"(REG_sl), "=r"(lvol)
-			:"r"(REG_tmp0)
+			:"+r"(REG_sl)
+			:"r"(lvol), "r"(REG_tmp0)
 			:
 		);
 		asm (
 			"smlawb %0, %1, %2, %0 \n\t"
-			:"=r"(REG_sr), "=r"(rvol)
-			:"r"(REG_tmp0)
+			:"+r"(REG_sr)
+			:"r"(rvol), "r"(REG_tmp0)
 			:
 		);
 		*pbuf++ = REG_sl;
@@ -2044,21 +2044,21 @@ static __attribute__ ((noinline)) void PCH_Render_Bulk(int ch,u32 FreqAddFix16,s
 		REG_tmp1 = REG_0xffff - FreqCurFix16;
 		asm volatile (
 			"smlawb %0,%1,%2,%0 \n\t"
-			:"=r"(REG_tmp0), "=r"(REG_tmp1)
-			:[LastSampleData]"r"(LastSampleData)
+			:"+r"(REG_tmp0)
+			:"r"(REG_tmp1), "r"(LastSampleData)
 			:
 		);
 		FreqCurFix16 += FreqAddFix16;
 		asm (
 			"smlawb %0, %1, %2, %0 \n\t"
-			:"=r"(REG_sl), "=r"(lvol)
-			:"r"(REG_tmp0)
+			:"+r"(REG_sl)
+			:"r"(lvol), "r"(REG_tmp0)
 			:
 		);
 		asm (
 			"smlawb %0, %1, %2, %0 \n\t"
-			:"=r"(REG_sr), "=r"(rvol)
-			:"r"(REG_tmp0)
+			:"+r"(REG_sr)
+			:"r"(rvol), "r"(REG_tmp0)
 			:
 		);
 		*pbuf++ = REG_sl;

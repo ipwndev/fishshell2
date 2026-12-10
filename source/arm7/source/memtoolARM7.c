@@ -1,3 +1,4 @@
+#include <string.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,6 +10,7 @@
 #include "a7sleep.h"
 
 #include "_console.h"
+#include "../../ipc6.h"
 
 bool MappedVRAM;
 
@@ -69,13 +71,7 @@ static void* safemalloc_VRAM(int size)
     while(1);
   }
   
-  static vu32 v=0;
-  
-  while((DMA3_CR&DMA_BUSY)!=0);
-  DMA3_SRC = (u32)&v;
-  DMA3_DEST = (u32)ptr;
-  DMA3_CR=(DMA_32_BIT | DMA_ENABLE | DMA_START_NOW | DMA_SRC_FIX | DMA_DST_INC)+(size>>2);
-  while((DMA3_CR&DMA_BUSY)!=0);
+  memset((void*)ptr,0,size); // CPU fill: calico's ARM7 drivers may own DMA3
   
   return(ptr);
 }
@@ -95,13 +91,7 @@ void* safemalloc(int size)
     while(1);
   }
   
-  static vu32 v=0;
-  
-  while((DMA3_CR&DMA_BUSY)!=0);
-  DMA3_SRC = (u32)&v;
-  DMA3_DEST = (u32)res;
-  DMA3_CR=(DMA_32_BIT | DMA_ENABLE | DMA_START_NOW | DMA_SRC_FIX | DMA_DST_INC)+(size>>2);
-  while((DMA3_CR&DMA_BUSY)!=0);
+  memset((void*)res,0,size); // CPU fill: calico's ARM7 drivers may own DMA3
   
   return(res);
 }
@@ -151,52 +141,32 @@ void MemSet32CPU(u32 v,void *dst,u32 len)
 
 void MemCopy16DMA3(void *src,void *dst,u32 len)
 {
-//  MemCopy16CPU(src,dst,len);return;
-  while((DMA3_CR&DMA_BUSY)!=0);
-  DMA3_SRC = (u32)src;
-  DMA3_DEST = (u32)dst;
-  DMA3_CR=(DMA_16_BIT | DMA_ENABLE | DMA_START_NOW | DMA_SRC_INC | DMA_DST_INC)+(len>>1);
-  while((DMA3_CR&DMA_BUSY)!=0);
+  // CPU version: DMA3 may be in use by calico's ARM7 drivers
+  memcpy(dst,src,len);
 }
 
 /*
 
 void MemCopy32DMA3(void *src,void *dst,u32 len)
 {
-//  MemCopy32CPU(src,dst,len);return;
-  while((DMA3_CR&DMA_BUSY)!=0);
-  DMA3_SRC = (u32)src;
-  DMA3_DEST = (u32)dst;
-  DMA3_CR=(DMA_32_BIT | DMA_ENABLE | DMA_START_NOW |  DMA_SRC_INC | DMA_DST_INC)+(len/4);
-  while((DMA3_CR&DMA_BUSY)!=0);
+  // CPU version: DMA3 may be in use by calico's ARM7 drivers
+  memcpy(dst,src,len);
 }
 
 */
 
 void MemSet16DMA3(u16 v,void *dst,u32 len)
 {
-//  MemSet16CPU(v,dst,len);return;
-
-  static vu32 dmatmp;
-  dmatmp=v | (((u32)v) << 16);
-  
-  while((DMA3_CR&DMA_BUSY)!=0);
-  DMA3_SRC = (u32)&dmatmp;
-  DMA3_DEST = (u32)dst;
-  DMA3_CR=(DMA_16_BIT | DMA_ENABLE | DMA_START_NOW | DMA_SRC_FIX | DMA_DST_INC)+(len>>1);
-  while((DMA3_CR&DMA_BUSY)!=0);
+  // CPU version: DMA3 may be in use by calico's ARM7 drivers
+  vu16 *p=(vu16*)dst; for(u32 i=0;i<len/2;i++) p[i]=v;
 }
 
 /*
 
 void MemSet32DMA3(u32 v,void *dst,u32 len)
 {
-//  MemSet32CPU(v,dst,len);return;
-  while((DMA3_CR&DMA_BUSY)!=0);
-  DMA3_SRC = (u32)&v;
-  DMA3_DEST = (u32)dst;
-  DMA3_CR=(DMA_32_BIT | DMA_ENABLE | DMA_START_NOW | DMA_SRC_FIX | DMA_DST_INC)+(len/4);
-  while((DMA3_CR&DMA_BUSY)!=0);
+  // CPU version: DMA3 may be in use by calico's ARM7 drivers
+  vu32 *p=(vu32*)dst; for(u32 i=0;i<len/4;i++) p[i]=v;
 }
 
 */

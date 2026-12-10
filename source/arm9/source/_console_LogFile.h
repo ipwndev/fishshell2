@@ -46,7 +46,11 @@ void _consoleSetLogFile(void *_pf)
     plf->Buf[idx]='-';
   }
   
-  disc_WriteSectors(plf->WriteTopSector,plf->BufSize/512,plf->Buf);
+  {
+    u32 top=plf->WriteTopSector; plf->WriteTopSector=0; // no log writes while printing
+    bool ok=disc_WriteSectors(top,plf->BufSize/512,plf->Buf);
+    plf->WriteTopSector=top;
+  }
   
   LogOutFlag=false;
   
@@ -113,8 +117,22 @@ void _consoleLogResume(void)
   }
 }
 
+// libnds 2 / calico: sector writes go to the ARM7 over PXI and block, which
+// would deadlock inside an IRQ handler. Text logged from IRQ context is
+// buffered and written by the next log call from thread context.
+static inline bool LogInIrqMode(void)
+{
+  u32 cpsr;
+  asm volatile("mrs %0, cpsr" : "=r"(cpsr));
+  return((cpsr&0x1f)==0x12);
+}
+static volatile s32 LogDeferredSector=-1;
+
+volatile u32 g_LogLineCount=0;
+
 static void StoreLogSector(const char *s)
 {
+	g_LogLineCount++;
 	TLogFile *plf=&LogFile;
 	
   if(plf->WriteTopSector==0) return;
@@ -129,5 +147,22 @@ static void StoreLogSector(const char *s)
   plf->Buf[plf->BufPos]='!';
   plf->Buf[plf->BufPos+1]='\0';
   
-  if(plf->Pause==false) disc_WriteSectors(plf->WriteTopSector+wsidx,1,&plf->Buf[wsidx*512]);
+  if(plf->Pause==false){
+    if(LogInIrqMode()){
+      LogDeferredSector=0; // flush the whole buffer later
+    }else{
+      if(LogDeferredSector>=0){
+        LogDeferredSector=-1;
+        disc_WriteSectors(plf->WriteTopSector,plf->BufSize/512,plf->Buf);
+      }else{
+        // write every sector the new text touched (it can span a boundary)
+        u32 weidx=plf->BufPos/512;
+        if(weidx>=wsidx){
+          disc_WriteSectors(plf->WriteTopSector+wsidx,weidx-wsidx+1,&plf->Buf[wsidx*512]);
+        }else{
+          disc_WriteSectors(plf->WriteTopSector,plf->BufSize/512,plf->Buf); // wrapped
+        }
+      }
+    }
+  }
 }

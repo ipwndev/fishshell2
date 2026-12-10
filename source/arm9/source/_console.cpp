@@ -202,7 +202,7 @@ void _consoleClear(void)
 	_consolePrintSet(0,0);
 }
 
-void _consolePrintChar_ScrollLine(u16 *psrc,u16 *pdst,u32 size)
+__attribute__((naked,noinline)) void _consolePrintChar_ScrollLine(u16 *psrc,u16 *pdst,u32 size)
 {
 	asm volatile (
 		"psrc .req r0 \n\t"
@@ -230,7 +230,7 @@ void _consolePrintChar_ScrollLine(u16 *psrc,u16 *pdst,u32 size)
 		" \n\t"
 		"ldmfd sp!, {r4,r5,r6} \n\t"
 		"bx lr \n\t"
-		:::"memory"
+		
 	);
 }
 

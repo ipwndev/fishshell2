@@ -1,253 +1,287 @@
-extlink.o: /fishshell2gcc-code/source/arm9/source/extlink.cpp \
- /opt/devkitpro/libnds/include/nds.h \
- /opt/devkitpro/libnds/include/nds/libversion.h \
- /opt/devkitpro/libnds/include/nds/ndstypes.h \
- /opt/devkitpro/libnds/include/nds/bios.h \
- /opt/devkitpro/libnds/include/nds/ndstypes.h \
- /opt/devkitpro/libnds/include/nds/card.h \
- /opt/devkitpro/libnds/include/nds/ndstypes.h \
- /opt/devkitpro/libnds/include/nds/debug.h \
- /opt/devkitpro/libnds/include/nds/dma.h \
- /opt/devkitpro/libnds/include/nds/interrupts.h \
- /opt/devkitpro/libnds/include/nds/ipc.h \
- /opt/devkitpro/libnds/include/nds/memory.h \
- /opt/devkitpro/libnds/include/nds/system.h \
- /opt/devkitpro/libnds/include/nds/timers.h \
- /opt/devkitpro/libnds/include/nds/fifocommon.h \
- /opt/devkitpro/libnds/include/nds/touch.h \
- /opt/devkitpro/libnds/include/nds/input.h \
- /opt/devkitpro/libnds/include/nds/arm9/dynamicArray.h \
- /opt/devkitpro/libnds/include/nds/arm9/linkedlist.h \
- /opt/devkitpro/libnds/include/nds/arm9/background.h \
- /opt/devkitpro/libnds/include/nds/arm9/video.h \
- /opt/devkitpro/libnds/include/nds/arm9/sassert.h \
- /opt/devkitpro/libnds/include/nds/memory.h \
- /opt/devkitpro/libnds/include/nds/dma.h \
- /opt/devkitpro/libnds/include/nds/arm9/boxtest.h \
- /opt/devkitpro/libnds/include/nds/arm9/videoGL.h \
- /opt/devkitpro/libnds/include/nds/arm9/cache.h \
- /opt/devkitpro/libnds/include/nds/arm9/trig_lut.h \
- /opt/devkitpro/libnds/include/nds/arm9/math.h \
- /opt/devkitpro/libnds/include/nds/arm9/dynamicArray.h \
- /opt/devkitpro/libnds/include/nds/arm9/cache.h \
- /opt/devkitpro/libnds/include/nds/arm9/console.h \
- /opt/devkitpro/libnds/include/nds/arm9/background.h \
- /opt/devkitpro/libnds/include/nds/arm9/decompress.h \
- /opt/devkitpro/libnds/include/nds/bios.h \
- /opt/devkitpro/libnds/include/nds/arm9/exceptions.h \
- /opt/devkitpro/libnds/include/nds/arm9/guitarGrip.h \
- /opt/devkitpro/libnds/include/nds/arm9/image.h \
- /opt/devkitpro/libnds/include/nds/arm9/pcx.h \
- /opt/devkitpro/libnds/include/nds/arm9/input.h \
- /opt/devkitpro/libnds/include/nds/touch.h \
- /opt/devkitpro/libnds/include/nds/input.h \
- /opt/devkitpro/libnds/include/nds/arm9/keyboard.h \
- /opt/devkitpro/libnds/include/nds/arm9/math.h \
- /opt/devkitpro/libnds/include/nds/arm9/paddle.h \
- /opt/devkitpro/libnds/include/nds/arm9/pcx.h \
- /opt/devkitpro/libnds/include/nds/arm9/piano.h \
- /opt/devkitpro/libnds/include/nds/arm9/rumble.h \
- /opt/devkitpro/libnds/include/nds/arm9/sassert.h \
- /opt/devkitpro/libnds/include/nds/arm9/sound.h \
- /opt/devkitpro/libnds/include/nds/arm9/sprite.h \
- /opt/devkitpro/libnds/include/nds/system.h \
- /opt/devkitpro/libnds/include/nds/arm9/trig_lut.h \
- /opt/devkitpro/libnds/include/nds/arm9/video.h \
- /opt/devkitpro/libnds/include/nds/arm9/videoGL.h \
- /fishshell2gcc-code/source/arm9/source/_console.h \
- /fishshell2gcc-code/source/arm9/source/_const.h \
- /fishshell2gcc-code/source/arm9/source/arm9tcm.h \
- /fishshell2gcc-code/source/arm9/source/maindef.h \
- /fishshell2gcc-code/source/arm9/source/glib/glib.h \
- /fishshell2gcc-code/source/arm9/source/_const.h \
- /fishshell2gcc-code/source/arm9/source/arm9tcm.h \
- /fishshell2gcc-code/source/arm9/source/glib/glglobal.h \
- /fishshell2gcc-code/source/arm9/source/glib/cglscreen.h \
- /fishshell2gcc-code/source/arm9/source/glib/cglcanvas.h \
- /fishshell2gcc-code/source/arm9/source/glib/glmemtool.h \
- /fishshell2gcc-code/source/arm9/source/libs/memtool.h \
- /fishshell2gcc-code/source/arm9/source/glib/tglunicode.h \
- /fishshell2gcc-code/source/arm9/source/glib/cglfont.h \
- /fishshell2gcc-code/source/arm9/source/glib/cglb15.h \
- /fishshell2gcc-code/source/arm9/source/glib/cgltgf.h \
- /fishshell2gcc-code/source/arm9/source/libs/unicode.h \
- /fishshell2gcc-code/source/arm9/source/glib/cglcanvas.h \
- /fishshell2gcc-code/source/arm9/source/glib/tglunicode.h \
- /fishshell2gcc-code/source/arm9/source/libs/memtool.h \
- /fishshell2gcc-code/source/arm9/source/libs/strtool.h \
- /fishshell2gcc-code/source/arm9/source/libs/shell.h \
- /fishshell2gcc-code/source/arm9/source/libs/unicode.h \
- /fishshell2gcc-code/source/arm9/source/gba_nds_fat/fat2.h \
- /fishshell2gcc-code/source/arm9/source/libs/lang.h \
- /fishshell2gcc-code/source/arm9/source/dll.h \
- /fishshell2gcc-code/source/arm9/source/plugin.h \
- /fishshell2gcc-code/source/arm9/source/libs/splash.h \
- /fishshell2gcc-code/source/arm9/source/extlink.h
-
-/opt/devkitpro/libnds/include/nds.h:
-
-/opt/devkitpro/libnds/include/nds/libversion.h:
-
-/opt/devkitpro/libnds/include/nds/ndstypes.h:
-
-/opt/devkitpro/libnds/include/nds/bios.h:
-
-/opt/devkitpro/libnds/include/nds/ndstypes.h:
-
-/opt/devkitpro/libnds/include/nds/card.h:
-
-/opt/devkitpro/libnds/include/nds/ndstypes.h:
-
-/opt/devkitpro/libnds/include/nds/debug.h:
-
-/opt/devkitpro/libnds/include/nds/dma.h:
-
-/opt/devkitpro/libnds/include/nds/interrupts.h:
-
-/opt/devkitpro/libnds/include/nds/ipc.h:
-
-/opt/devkitpro/libnds/include/nds/memory.h:
-
-/opt/devkitpro/libnds/include/nds/system.h:
-
-/opt/devkitpro/libnds/include/nds/timers.h:
-
-/opt/devkitpro/libnds/include/nds/fifocommon.h:
-
-/opt/devkitpro/libnds/include/nds/touch.h:
-
-/opt/devkitpro/libnds/include/nds/input.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/dynamicArray.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/linkedlist.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/background.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/video.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/sassert.h:
-
-/opt/devkitpro/libnds/include/nds/memory.h:
-
-/opt/devkitpro/libnds/include/nds/dma.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/boxtest.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/videoGL.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/cache.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/trig_lut.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/math.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/dynamicArray.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/cache.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/console.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/background.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/decompress.h:
-
-/opt/devkitpro/libnds/include/nds/bios.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/exceptions.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/guitarGrip.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/image.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/pcx.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/input.h:
-
-/opt/devkitpro/libnds/include/nds/touch.h:
-
-/opt/devkitpro/libnds/include/nds/input.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/keyboard.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/math.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/paddle.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/pcx.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/piano.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/rumble.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/sassert.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/sound.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/sprite.h:
-
-/opt/devkitpro/libnds/include/nds/system.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/trig_lut.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/video.h:
-
-/opt/devkitpro/libnds/include/nds/arm9/videoGL.h:
-
-/fishshell2gcc-code/source/arm9/source/_console.h:
-
-/fishshell2gcc-code/source/arm9/source/_const.h:
-
-/fishshell2gcc-code/source/arm9/source/arm9tcm.h:
-
-/fishshell2gcc-code/source/arm9/source/maindef.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/glib.h:
-
-/fishshell2gcc-code/source/arm9/source/_const.h:
-
-/fishshell2gcc-code/source/arm9/source/arm9tcm.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/glglobal.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/cglscreen.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/cglcanvas.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/glmemtool.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/memtool.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/tglunicode.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/cglfont.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/cglb15.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/cgltgf.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/unicode.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/cglcanvas.h:
-
-/fishshell2gcc-code/source/arm9/source/glib/tglunicode.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/memtool.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/strtool.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/shell.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/unicode.h:
-
-/fishshell2gcc-code/source/arm9/source/gba_nds_fat/fat2.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/lang.h:
-
-/fishshell2gcc-code/source/arm9/source/dll.h:
-
-/fishshell2gcc-code/source/arm9/source/plugin.h:
-
-/fishshell2gcc-code/source/arm9/source/libs/splash.h:
-
-/fishshell2gcc-code/source/arm9/source/extlink.h:
+extlink.o: \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/extlink.cpp \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/compat/fishcompat.h \
+ C:/devkitPro/libnds/include/nds/ndstypes.h \
+ C:/devkitPro/calico/include/calico/types.h \
+ C:/devkitPro/libnds/include/nds.h C:/devkitPro/calico/include/calico.h \
+ C:/devkitPro/calico/include/calico/arm/psr.h \
+ C:/devkitPro/calico/include/calico/arm/cp15.h \
+ C:/devkitPro/calico/include/calico/system/sysclock.h \
+ C:/devkitPro/calico/include/calico/nds/mm.h \
+ C:/devkitPro/calico/include/calico/nds/mm_env.h \
+ C:/devkitPro/calico/include/calico/nds/io.h \
+ C:/devkitPro/calico/include/calico/dev/dldi_defs.h \
+ C:/devkitPro/calico/include/calico/arm/common.h \
+ C:/devkitPro/calico/include/calico/arm/cache.h \
+ C:/devkitPro/calico/include/calico/arm/mpu.h \
+ C:/devkitPro/calico/include/calico/system/irq.h \
+ C:/devkitPro/calico/include/calico/nds/irq.h \
+ C:/devkitPro/calico/include/calico/system/tick.h \
+ C:/devkitPro/calico/include/calico/system/thread.h \
+ C:/devkitPro/calico/include/calico/system/mutex.h \
+ C:/devkitPro/calico/include/calico/system/condvar.h \
+ C:/devkitPro/calico/include/calico/system/mailbox.h \
+ C:/devkitPro/calico/include/calico/system/dietprint.h \
+ C:/devkitPro/calico/include/calico/dev/fugu.h \
+ C:/devkitPro/calico/include/calico/nds/system.h \
+ C:/devkitPro/calico/include/calico/nds/scfg.h \
+ C:/devkitPro/calico/include/calico/nds/bios.h \
+ C:/devkitPro/calico/include/calico/nds/timer.h \
+ C:/devkitPro/calico/include/calico/gba/timer.h \
+ C:/devkitPro/calico/include/calico/nds/dma.h \
+ C:/devkitPro/calico/include/calico/gba/dma.h \
+ C:/devkitPro/calico/include/calico/nds/ndma.h \
+ C:/devkitPro/calico/include/calico/nds/env.h \
+ C:/devkitPro/calico/include/calico/nds/tlnc.h \
+ C:/devkitPro/calico/include/calico/nds/pxi.h \
+ C:/devkitPro/calico/include/calico/nds/smutex.h \
+ C:/devkitPro/calico/include/calico/nds/keypad.h \
+ C:/devkitPro/calico/include/calico/gba/keypad.h \
+ C:/devkitPro/calico/include/calico/nds/touch.h \
+ C:/devkitPro/calico/include/calico/nds/lcd.h \
+ C:/devkitPro/calico/include/calico/gba/lcd.h \
+ C:/devkitPro/calico/include/calico/nds/pm.h \
+ C:/devkitPro/calico/include/calico/dev/blk.h \
+ C:/devkitPro/calico/include/calico/dev/disc_io.h \
+ C:/devkitPro/calico/include/calico/dev/dldi.h \
+ C:/devkitPro/calico/include/calico/dev/netbuf.h \
+ C:/devkitPro/calico/include/calico/dev/wlan.h \
+ C:/devkitPro/calico/include/calico/nds/wlmgr.h \
+ C:/devkitPro/calico/include/calico/nds/gbacart.h \
+ C:/devkitPro/calico/include/calico/nds/ntrcard.h \
+ C:/devkitPro/calico/include/calico/nds/nitrorom.h \
+ C:/devkitPro/calico/include/calico/nds/arm9/arm7_debug.h \
+ C:/devkitPro/calico/include/calico/nds/arm9/sound.h \
+ C:/devkitPro/calico/include/calico/nds/sound.h \
+ C:/devkitPro/calico/include/calico/nds/arm9/mic.h \
+ C:/devkitPro/calico/include/calico/nds/mic.h \
+ C:/devkitPro/calico/include/calico/nds/arm9/vram.h \
+ C:/devkitPro/calico/include/calico/nds/arm9/ovl.h \
+ C:/devkitPro/libnds/include/nds/libversion.h \
+ C:/devkitPro/libnds/include/nds/ndstypes.h \
+ C:/devkitPro/libnds/include/nds/bios.h \
+ C:/devkitPro/libnds/include/nds/card.h \
+ C:/devkitPro/libnds/include/nds/ndstypes.h \
+ C:/devkitPro/libnds/include/nds/debug.h \
+ C:/devkitPro/libnds/include/nds/dma.h \
+ C:/devkitPro/libnds/include/nds/interrupts.h \
+ C:/devkitPro/libnds/include/nds/ipc.h \
+ C:/devkitPro/libnds/include/nds/memory.h \
+ C:/devkitPro/libnds/include/nds/system.h \
+ C:/devkitPro/libnds/include/nds/timers.h \
+ C:/devkitPro/libnds/include/nds/touch.h \
+ C:/devkitPro/libnds/include/nds/input.h \
+ C:/devkitPro/libnds/include/nds/sha1.h \
+ C:/devkitPro/libnds/include/nds/arm9/dynamicArray.h \
+ C:/devkitPro/libnds/include/nds/arm9/linkedlist.h \
+ C:/devkitPro/libnds/include/nds/arm9/background.h \
+ C:/devkitPro/libnds/include/nds/arm9/video.h \
+ C:/devkitPro/libnds/include/nds/arm9/sassert.h \
+ C:/devkitPro/libnds/include/nds/memory.h \
+ C:/devkitPro/libnds/include/nds/dma.h \
+ C:/devkitPro/libnds/include/nds/arm9/boxtest.h \
+ C:/devkitPro/libnds/include/nds/arm9/videoGL.h \
+ C:/devkitPro/libnds/include/nds/arm9/cache.h \
+ C:/devkitPro/libnds/include/nds/arm9/trig_lut.h \
+ C:/devkitPro/libnds/include/nds/arm9/math.h \
+ C:/devkitPro/libnds/include/nds/arm9/dynamicArray.h \
+ C:/devkitPro/libnds/include/nds/arm9/cache.h \
+ C:/devkitPro/libnds/include/nds/arm9/console.h \
+ C:/devkitPro/libnds/include/nds/arm9/background.h \
+ C:/devkitPro/libnds/include/nds/arm9/decompress.h \
+ C:/devkitPro/libnds/include/nds/bios.h \
+ C:/devkitPro/libnds/include/nds/arm9/exceptions.h \
+ C:/devkitPro/libnds/include/nds/ndstypes.h \
+ C:/devkitPro/libnds/include/nds/arm9/guitarGrip.h \
+ C:/devkitPro/libnds/include/nds/arm9/image.h \
+ C:/devkitPro/libnds/include/nds/arm9/pcx.h \
+ C:/devkitPro/libnds/include/nds/arm9/input.h \
+ C:/devkitPro/libnds/include/nds/touch.h \
+ C:/devkitPro/libnds/include/nds/input.h \
+ C:/devkitPro/libnds/include/nds/arm9/keyboard.h \
+ C:/devkitPro/libnds/include/nds/arm9/math.h \
+ C:/devkitPro/libnds/include/nds/arm9/paddle.h \
+ C:/devkitPro/libnds/include/nds/arm9/pcx.h \
+ C:/devkitPro/libnds/include/nds/arm9/piano.h \
+ C:/devkitPro/libnds/include/nds/arm9/rumble.h \
+ C:/devkitPro/libnds/include/nds/arm9/sassert.h \
+ C:/devkitPro/libnds/include/nds/arm9/sound.h \
+ C:/devkitPro/libnds/include/nds/arm9/sprite.h \
+ C:/devkitPro/libnds/include/nds/system.h \
+ C:/devkitPro/libnds/include/nds/arm9/window.h \
+ C:/devkitPro/libnds/include/nds/arm9/sprite.h \
+ C:/devkitPro/libnds/include/nds/arm9/trig_lut.h \
+ C:/devkitPro/libnds/include/nds/arm9/video.h \
+ C:/devkitPro/libnds/include/nds/arm9/videoGL.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/_console.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/_const.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/arm9tcm.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/maindef.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/glib.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/_const.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/arm9tcm.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/glglobal.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglscreen.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglcanvas.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/glmemtool.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/memtool.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/tglunicode.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglfont.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglb15.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cgltgf.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/unicode.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglcanvas.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/tglunicode.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/memtool.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/strtool.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/shell.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/unicode.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/gba_nds_fat/fat2.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/lang.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/dll.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/plugin.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/splash.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/extlink.h
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/compat/fishcompat.h:
+C:/devkitPro/libnds/include/nds/ndstypes.h:
+C:/devkitPro/calico/include/calico/types.h:
+C:/devkitPro/libnds/include/nds.h:
+C:/devkitPro/calico/include/calico.h:
+C:/devkitPro/calico/include/calico/arm/psr.h:
+C:/devkitPro/calico/include/calico/arm/cp15.h:
+C:/devkitPro/calico/include/calico/system/sysclock.h:
+C:/devkitPro/calico/include/calico/nds/mm.h:
+C:/devkitPro/calico/include/calico/nds/mm_env.h:
+C:/devkitPro/calico/include/calico/nds/io.h:
+C:/devkitPro/calico/include/calico/dev/dldi_defs.h:
+C:/devkitPro/calico/include/calico/arm/common.h:
+C:/devkitPro/calico/include/calico/arm/cache.h:
+C:/devkitPro/calico/include/calico/arm/mpu.h:
+C:/devkitPro/calico/include/calico/system/irq.h:
+C:/devkitPro/calico/include/calico/nds/irq.h:
+C:/devkitPro/calico/include/calico/system/tick.h:
+C:/devkitPro/calico/include/calico/system/thread.h:
+C:/devkitPro/calico/include/calico/system/mutex.h:
+C:/devkitPro/calico/include/calico/system/condvar.h:
+C:/devkitPro/calico/include/calico/system/mailbox.h:
+C:/devkitPro/calico/include/calico/system/dietprint.h:
+C:/devkitPro/calico/include/calico/dev/fugu.h:
+C:/devkitPro/calico/include/calico/nds/system.h:
+C:/devkitPro/calico/include/calico/nds/scfg.h:
+C:/devkitPro/calico/include/calico/nds/bios.h:
+C:/devkitPro/calico/include/calico/nds/timer.h:
+C:/devkitPro/calico/include/calico/gba/timer.h:
+C:/devkitPro/calico/include/calico/nds/dma.h:
+C:/devkitPro/calico/include/calico/gba/dma.h:
+C:/devkitPro/calico/include/calico/nds/ndma.h:
+C:/devkitPro/calico/include/calico/nds/env.h:
+C:/devkitPro/calico/include/calico/nds/tlnc.h:
+C:/devkitPro/calico/include/calico/nds/pxi.h:
+C:/devkitPro/calico/include/calico/nds/smutex.h:
+C:/devkitPro/calico/include/calico/nds/keypad.h:
+C:/devkitPro/calico/include/calico/gba/keypad.h:
+C:/devkitPro/calico/include/calico/nds/touch.h:
+C:/devkitPro/calico/include/calico/nds/lcd.h:
+C:/devkitPro/calico/include/calico/gba/lcd.h:
+C:/devkitPro/calico/include/calico/nds/pm.h:
+C:/devkitPro/calico/include/calico/dev/blk.h:
+C:/devkitPro/calico/include/calico/dev/disc_io.h:
+C:/devkitPro/calico/include/calico/dev/dldi.h:
+C:/devkitPro/calico/include/calico/dev/netbuf.h:
+C:/devkitPro/calico/include/calico/dev/wlan.h:
+C:/devkitPro/calico/include/calico/nds/wlmgr.h:
+C:/devkitPro/calico/include/calico/nds/gbacart.h:
+C:/devkitPro/calico/include/calico/nds/ntrcard.h:
+C:/devkitPro/calico/include/calico/nds/nitrorom.h:
+C:/devkitPro/calico/include/calico/nds/arm9/arm7_debug.h:
+C:/devkitPro/calico/include/calico/nds/arm9/sound.h:
+C:/devkitPro/calico/include/calico/nds/sound.h:
+C:/devkitPro/calico/include/calico/nds/arm9/mic.h:
+C:/devkitPro/calico/include/calico/nds/mic.h:
+C:/devkitPro/calico/include/calico/nds/arm9/vram.h:
+C:/devkitPro/calico/include/calico/nds/arm9/ovl.h:
+C:/devkitPro/libnds/include/nds/libversion.h:
+C:/devkitPro/libnds/include/nds/ndstypes.h:
+C:/devkitPro/libnds/include/nds/bios.h:
+C:/devkitPro/libnds/include/nds/card.h:
+C:/devkitPro/libnds/include/nds/ndstypes.h:
+C:/devkitPro/libnds/include/nds/debug.h:
+C:/devkitPro/libnds/include/nds/dma.h:
+C:/devkitPro/libnds/include/nds/interrupts.h:
+C:/devkitPro/libnds/include/nds/ipc.h:
+C:/devkitPro/libnds/include/nds/memory.h:
+C:/devkitPro/libnds/include/nds/system.h:
+C:/devkitPro/libnds/include/nds/timers.h:
+C:/devkitPro/libnds/include/nds/touch.h:
+C:/devkitPro/libnds/include/nds/input.h:
+C:/devkitPro/libnds/include/nds/sha1.h:
+C:/devkitPro/libnds/include/nds/arm9/dynamicArray.h:
+C:/devkitPro/libnds/include/nds/arm9/linkedlist.h:
+C:/devkitPro/libnds/include/nds/arm9/background.h:
+C:/devkitPro/libnds/include/nds/arm9/video.h:
+C:/devkitPro/libnds/include/nds/arm9/sassert.h:
+C:/devkitPro/libnds/include/nds/memory.h:
+C:/devkitPro/libnds/include/nds/dma.h:
+C:/devkitPro/libnds/include/nds/arm9/boxtest.h:
+C:/devkitPro/libnds/include/nds/arm9/videoGL.h:
+C:/devkitPro/libnds/include/nds/arm9/cache.h:
+C:/devkitPro/libnds/include/nds/arm9/trig_lut.h:
+C:/devkitPro/libnds/include/nds/arm9/math.h:
+C:/devkitPro/libnds/include/nds/arm9/dynamicArray.h:
+C:/devkitPro/libnds/include/nds/arm9/cache.h:
+C:/devkitPro/libnds/include/nds/arm9/console.h:
+C:/devkitPro/libnds/include/nds/arm9/background.h:
+C:/devkitPro/libnds/include/nds/arm9/decompress.h:
+C:/devkitPro/libnds/include/nds/bios.h:
+C:/devkitPro/libnds/include/nds/arm9/exceptions.h:
+C:/devkitPro/libnds/include/nds/ndstypes.h:
+C:/devkitPro/libnds/include/nds/arm9/guitarGrip.h:
+C:/devkitPro/libnds/include/nds/arm9/image.h:
+C:/devkitPro/libnds/include/nds/arm9/pcx.h:
+C:/devkitPro/libnds/include/nds/arm9/input.h:
+C:/devkitPro/libnds/include/nds/touch.h:
+C:/devkitPro/libnds/include/nds/input.h:
+C:/devkitPro/libnds/include/nds/arm9/keyboard.h:
+C:/devkitPro/libnds/include/nds/arm9/math.h:
+C:/devkitPro/libnds/include/nds/arm9/paddle.h:
+C:/devkitPro/libnds/include/nds/arm9/pcx.h:
+C:/devkitPro/libnds/include/nds/arm9/piano.h:
+C:/devkitPro/libnds/include/nds/arm9/rumble.h:
+C:/devkitPro/libnds/include/nds/arm9/sassert.h:
+C:/devkitPro/libnds/include/nds/arm9/sound.h:
+C:/devkitPro/libnds/include/nds/arm9/sprite.h:
+C:/devkitPro/libnds/include/nds/system.h:
+C:/devkitPro/libnds/include/nds/arm9/window.h:
+C:/devkitPro/libnds/include/nds/arm9/sprite.h:
+C:/devkitPro/libnds/include/nds/arm9/trig_lut.h:
+C:/devkitPro/libnds/include/nds/arm9/video.h:
+C:/devkitPro/libnds/include/nds/arm9/videoGL.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/_console.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/_const.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/arm9tcm.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/maindef.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/glib.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/_const.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/arm9tcm.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/glglobal.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglscreen.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglcanvas.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/glmemtool.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/memtool.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/tglunicode.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglfont.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglb15.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cgltgf.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/unicode.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/cglcanvas.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/glib/tglunicode.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/memtool.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/strtool.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/shell.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/unicode.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/gba_nds_fat/fat2.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/lang.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/dll.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/plugin.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/libs/splash.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/extlink.h:

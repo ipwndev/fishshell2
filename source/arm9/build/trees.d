@@ -1,16 +1,18 @@
-trees.o: /fishshell2gcc-code/source/arm9/source/zlib/trees.c \
- /fishshell2gcc-code/source/arm9/source/zlib/deflate.h \
- /fishshell2gcc-code/source/arm9/source/zlib/zutil.h \
- /fishshell2gcc-code/source/arm9/source/zlib/zlib.h \
- /fishshell2gcc-code/source/arm9/source/zlib/zconf.h \
- /fishshell2gcc-code/source/arm9/source/zlib/trees.h
-
-/fishshell2gcc-code/source/arm9/source/zlib/deflate.h:
-
-/fishshell2gcc-code/source/arm9/source/zlib/zutil.h:
-
-/fishshell2gcc-code/source/arm9/source/zlib/zlib.h:
-
-/fishshell2gcc-code/source/arm9/source/zlib/zconf.h:
-
-/fishshell2gcc-code/source/arm9/source/zlib/trees.h:
+trees.o: \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/trees.c \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/compat/fishcompat.h \
+ C:/devkitPro/libnds/include/nds/ndstypes.h \
+ C:/devkitPro/calico/include/calico/types.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/deflate.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/zutil.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/zlib.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/zconf.h \
+ C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/trees.h
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/compat/fishcompat.h:
+C:/devkitPro/libnds/include/nds/ndstypes.h:
+C:/devkitPro/calico/include/calico/types.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/deflate.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/zutil.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/zlib.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/zconf.h:
+C:/nds-dev/fishshell2-master/fishshell2-master/source/arm9/source/zlib/trees.h:

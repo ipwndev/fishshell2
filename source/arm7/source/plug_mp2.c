@@ -14,6 +14,7 @@
 #include "libmp2/synth.h"
 #include "libmp2/mad.h"
 
+#include "../../ipc6.h"
 #include "plug_mp2.h"
 
 #pragma Ospace
@@ -49,9 +50,9 @@ enum mad_flow input(void *data,
   {
     Remaining=stream->bufend-stream->next_frame;
     if(Remaining!=0){
-      DMA1_SRC = (u32)stream->next_frame;
-      DMA1_DEST = (u32)InputBuffer;
-      DMA1_CR=(DMA_16_BIT | DMA_ENABLE | DMA_START_NOW | DMA_SRC_INC | DMA_DST_INC)+(Remaining/2);
+      // CPU copy, not DMA1: this runs in the timer IRQ and calico's ARM7
+      // storage driver may be using a DMA channel at the same moment.
+      memmove(InputBuffer,stream->next_frame,Remaining);
     }
     ReadStart=InputBuffer+Remaining;
     ReadSize=INPUT_BUFFER_SIZE-Remaining;
@@ -64,7 +65,14 @@ enum mad_flow input(void *data,
   
   ReadSize=FileSys_MP2_fread(ReadStart,ReadSize);
   
-  if(ReadSize==0) return MAD_FLOW_STOP;
+  if(ReadSize==0){
+    // Nothing buffered yet: only a real end of stream once the ARM9 says EOF.
+    if(IPC6->IR_EOF==false){
+      mad_stream_buffer(stream,InputBuffer,Remaining); // keep the moved tail consistent
+      return MAD_FLOW_IGNORE;
+    }
+    return MAD_FLOW_STOP;
+  }
   
 //  _consolePrintf("r%d->%d\n",Remaining,ReadSize);
   
@@ -174,6 +182,7 @@ enum mad_flow error(void *data,
 #define madusr_ExecReturn_Next (0)
 #define madusr_ExecReturn_End (-1)
 #define madusr_ExecReturn_Fail (-2)
+#define madusr_ExecReturn_Starved (-3) // ring buffer empty for now; not end of stream
 
 static int madusr_decode_init(struct mad_decoder *decoder)
 {
@@ -231,7 +240,10 @@ int madusr_decode_exec(struct mad_decoder *decoder)
   synth  = &decoder->sync->synth;
 
   if(stream->error == MAD_ERROR_BUFLEN){
-    return madusr_ExecReturn_Fail;
+    // Previous call ran dry: try to refill before giving up.
+    int ir=decoder->input_func(decoder->cb_data, stream);
+    if(ir==MAD_FLOW_IGNORE) return madusr_ExecReturn_Starved;
+    if(ir!=MAD_FLOW_CONTINUE) return madusr_ExecReturn_Fail;
   }
   
   while(1){
@@ -239,14 +251,14 @@ int madusr_decode_exec(struct mad_decoder *decoder)
       if (mad_header_decode(&frame->header, stream) == -1) {
         if (!MAD_RECOVERABLE(stream->error)){
           if(stream->error==MAD_ERROR_BUFLEN){
-            if(decoder->input_func(decoder->cb_data, stream)!=MAD_FLOW_CONTINUE) return madusr_ExecReturn_Fail;
+            { int ir=decoder->input_func(decoder->cb_data, stream); if(ir==MAD_FLOW_IGNORE) return madusr_ExecReturn_Starved; if(ir!=MAD_FLOW_CONTINUE) return madusr_ExecReturn_Fail; }
             continue;
           }
           return madusr_ExecReturn_Fail;
         }
   
         if(stream->error==MAD_ERROR_BUFLEN){
-          if(decoder->input_func(decoder->cb_data, stream)!=MAD_FLOW_CONTINUE) return madusr_ExecReturn_Fail;
+          { int ir=decoder->input_func(decoder->cb_data, stream); if(ir==MAD_FLOW_IGNORE) return madusr_ExecReturn_Starved; if(ir!=MAD_FLOW_CONTINUE) return madusr_ExecReturn_Fail; }
           continue;
         }
         
@@ -282,7 +294,7 @@ int madusr_decode_exec(struct mad_decoder *decoder)
     
       if (!MAD_RECOVERABLE(stream->error)){
         if(stream->error==MAD_ERROR_BUFLEN){
-          if(decoder->input_func(decoder->cb_data, stream)!=MAD_FLOW_CONTINUE) return madusr_ExecReturn_Fail;
+          { int ir=decoder->input_func(decoder->cb_data, stream); if(ir==MAD_FLOW_IGNORE) return madusr_ExecReturn_Starved; if(ir!=MAD_FLOW_CONTINUE) return madusr_ExecReturn_Fail; }
           continue;
         }
         return madusr_ExecReturn_Fail;
@@ -488,7 +500,7 @@ u32 UpdateMP2(s16 *lbuf,s16 *rbuf)
   
 //  if(outofs<SamplePerFrame) _consolePrintf("Render rest. %d,%d\n",outofs,SamplePerFrame);
   
-  if(result!=madusr_ExecReturn_Next){
+  if((result!=madusr_ExecReturn_Next)&&(result!=madusr_ExecReturn_Starved)){
     EndFlag=true;
     if(result==madusr_ExecReturn_End) _consolePrintf("ExecReturn_End\n");
     if(result==madusr_ExecReturn_Fail) _consolePrintf("ExecReturn_Fail\n");

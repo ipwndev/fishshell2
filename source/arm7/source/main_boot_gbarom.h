@@ -162,7 +162,7 @@ __attribute__ ((noinline)) static CODE_IN_RebootLoader void reboot(void) {
 	if (0) { // Clear IPC area.
 //     	_consolePrintf("Clear IPC area.\n");
 		vu32 *pbuf=(vu32*)0x02fff400;
-		for (u32 idx=0; idx<sizeof(__TransferRegion)/4; idx++) {
+		for (u32 idx=0; idx<0x20/4; idx++) {
 			*pbuf++=0;
 		}
 	}

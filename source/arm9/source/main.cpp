@@ -6,6 +6,7 @@
 #include <errno.h>
 
 #include <nds.h>
+#include <calico/arm/mpu.h>
 
 #include "_const.h"
 #include "maindef.h"
@@ -54,6 +55,7 @@
 #include "md5.h"
 
 u32 *pDTCMEND,*pMTCMEND;
+bool g_GbaSlotOpen=false;
 
 DATA_IN_AfterSystem CglFont *pCglFontDefault=NULL;
 
@@ -109,6 +111,9 @@ void __StopFatalError__(const char *filename,int linenum,const char *funcname,s3
 
 __attribute__ ((noinline)) void IlligalWritedNullPointer_Check(u32 state)
 {
+    // libnds 2 / calico port: address 0 is calico's ARM exception vector
+    // table (low-vector mode), so the "NULL canary" trick can't be used.
+    return;
     u64 *p=(u64*)NULL;
     if(*p!=NULLSTR64bit){
         _consolePrintf("0x%08x: ",NULL);
@@ -201,14 +206,18 @@ DATA_IN_IWRAM_MainPass static void main_ins_start_ins_StartPass(void)
     IlligalWritedNullPointer_Check(12);
     if(GlobalINI.DiskAdapter.SlowDiskAccess==false) FAT2_Disabled64kClusterMode();
     
-    if((0x0b004000-1536)<(u32)pMTCMEND) StopFatalError(0,"MTCM overflow. 0x%08x 0x%08x\n",0x0b000000+1536,pMTCMEND);
+    if((TCM_StackStart-1536)<(u32)pMTCMEND) StopFatalError(0,"MTCM overflow. 0x%08x 0x%08x\n",TCM_StackStart-1536,pMTCMEND);
     
     IlligalWritedNullPointer_Check(13);
     _consolePrint("Start FPGA Initializer.\n");
     
-    FPGA_BusOwnerARM9();
+    // calico brokers the GBA slot; without ownership any access aborts.
+    g_GbaSlotOpen=(!isDSiMode()) && gbacartOpen();
+    _consolePrintf("GBA slot: %s\n",g_GbaSlotOpen?"owned by ARM9":"not available");
+    
     isExistsROMEO2=false;
-    if(FPGA_isExistCartridge()==false){
+    if(g_GbaSlotOpen) FPGA_BusOwnerARM9();
+    if((g_GbaSlotOpen==false) || FPGA_isExistCartridge()==false){
         _consolePrint("Can not found ROMEO2 cartridge on GBA slot.\n");
     }else{
         bool halt=true;
@@ -251,7 +260,7 @@ DATA_IN_IWRAM_MainPass static void main_ins_start_ins_StartPass(void)
     if(VerboseDebugLog==true) _consolePrint("Request RTC data from ARM7.\n");
     IPC6->curtimeFlag=true;
     while(IPC6->curtimeFlag==true){
-        swiWaitForVBlank();
+      // wait for the ARM7 to fill in the RTC data (IRQs stay on: calico needs them)
     }
     
 #if 0    
@@ -316,19 +325,20 @@ static __attribute__ ((noinline)) void main_ins_start(void)
     }
   
     {
-        extern u32 Image_ER_DTCM_Base;
-        extern u32 Image_ER_DTCM_Length;
-        u32 exec_base=(u32)&Image_ER_DTCM_Base;
-        u32 region_size=(u32)&Image_ER_DTCM_Length;
+        extern u32 __dtcm_start[] __attribute__((visibility("hidden")));
+        extern u32 __dtcm_bss_end[] __attribute__((visibility("hidden")));
+        u32 exec_base=(u32)__dtcm_start;
+        u32 region_size=(u32)__dtcm_bss_end-(u32)__dtcm_start;
         _consolePrintf("DTCM top=0x%08x,end=0x%08x,size=0x%04x(%d)byte\n",exec_base,exec_base+region_size,region_size,region_size);
         pDTCMEND=(u32*)(exec_base+region_size);
     }
     
     {
-        extern u32 Image_EOVR_MTCM_Base;
-        extern u32 Image_EOVR_MTCM_Length;
-        u32 exec_base=(u32)&Image_EOVR_MTCM_Base;
-        u32 region_size=(u32)&Image_EOVR_MTCM_Length;
+        // no separate "MTCM" overlay any more: same DTCM data area
+        extern u32 __dtcm_start[] __attribute__((visibility("hidden")));
+        extern u32 __dtcm_bss_end[] __attribute__((visibility("hidden")));
+        u32 exec_base=(u32)__dtcm_start;
+        u32 region_size=(u32)__dtcm_bss_end-(u32)__dtcm_start;
         _consolePrintf("MTCM top=0x%08x,end=0x%08x,size=0x%04x(%d)byte\n",exec_base,exec_base+region_size,region_size,region_size);
         pMTCMEND=(u32*)(exec_base+region_size);
         _consolePrintf("Stack top=0x%08x,end=0x%08x,size=0x%04x(%d)byte\n",(u32)pMTCMEND,TCM_StackStart,TCM_StackStart-(u32)pMTCMEND,TCM_StackStart-(u32)pMTCMEND);
@@ -356,8 +366,7 @@ static __attribute__ ((noinline)) void main_ins_start(void)
     glDefaultClassCreate();
 
     {
-        u64 *p=(u64*)NULL;
-        *p=NULLSTR64bit;
+        // (NULL canary removed: address 0 holds calico's exception vectors)
         IlligalWritedNullPointer_Check(0);
         _consolePrintf("Test for NULL ptr. [%s]\n",NULL);
     }
@@ -426,13 +435,17 @@ static __attribute__ ((noinline)) void mainloop(void);
 
 int main(void)
 {
-    REG_IME=0;
- 
+    // libnds 2 / calico port: interrupts stay on (calico's scheduler and the
+    // PXI link need them) and the heap is managed by calico/newlib.
+    ipc6InitARM9();
+    // DSi mode: run the ARM9 at 134MHz (2x the DS clock) for the decoders.
+    if(isDSiMode()) setCpuClock(true);
+    defaultExceptionHandler(); // show the crash screen instead of freezing silently
+    
 	REG_POWERCNT &= ~POWER_SWAP_LCDS;
 	((char*)OverlayHeader_ID)[0]='O';
-	extern u32 fake_heap_end;
-	fake_heap_end=0x02394d00;
     main_ins_start();
+    if(isDSiMode()) _consolePrintf("ARM9 clock: %dMHz (DSi mode).\n",((REG_SCFG_CLK&SCFG_CLK_CPU_134MHz)!=0)?134:67);
   
     {
         SetARM9_REG_WaitCR();
@@ -493,26 +506,31 @@ CODE_IN_AfterSystem TCallBack* CallBack_GetPointer(void)
 // ------------------------------------------------------------
 
 DATA_IN_AfterSystem static bool mf;
+static bool g_TouchPressed=false;
 DATA_IN_AfterSystem static s32 mx,my;
 
 CODE_IN_AfterSystem static void Proc_TouchPad(u32 VsyncCount)
 {
-    if(IPC6->RequestUpdateIPC==true) return;
-    
+    // libnds 2 / calico port: the touch screen is read through calico's
+    // touch server (ARM9 touchRead), not through the IPC6 block.
     bool tpress;
     s32 tx,ty;
-
-    if((IPC6->XYButtons&KEY_TOUCH)==0){
-        tpress=false;
-        tx=0;
-        ty=0;
-    }else{
-        tpress=true;
-        tx=IPC6->touchXpx;
-        ty=IPC6->touchYpx;
+    
+    {
+        TouchData td;
+        if(touchRead(&td)&&(td.px<256)&&(td.py<192)){
+            tpress=true;
+            tx=td.px;
+            ty=td.py;
+        }else{
+            tpress=false;
+            tx=0;
+            ty=0;
+        }
+        g_TouchPressed=tpress;
     }
 
-    IPC6->RequestUpdateIPC=true;
+    if(IPC6->RequestUpdateIPC==false) IPC6->RequestUpdateIPC=true;
 
     if(tpress==true){
         if(mf==false){

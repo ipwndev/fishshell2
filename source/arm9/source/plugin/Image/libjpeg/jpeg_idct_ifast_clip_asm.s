@@ -65,7 +65,7 @@
 @  */
 
 
-.section .ITCM_libimg_jpeg
+.section .itcm.jpeg_idct,"ax",%progbits
 
   .global jpeg_idct_ifast_clip_asm
 jpeg_idct_ifast_clip_asm:

@@ -385,11 +385,13 @@ bool PlayList_GetListEndFlag(void)
 
 const UnicodeChar* PlayList_GetCurrentFilename(void)
 {
+  if((pPlayList==NULL)||(PlayListCount<=PlayListIndex)) return(NULL); // calico: NULL page is not readable
   return(pPlayList[PlayListIndex].pFilenameUnicode);
 }
 
 const UnicodeChar* PlayList_GetCurrentPath(void)
 {
+  if((pPlayList==NULL)||(PlayListCount<=PlayListIndex)) return(NULL); // calico: NULL page is not readable
   return(pPlayList[PlayListIndex].pPathUnicode);
 }
 
@@ -414,7 +416,9 @@ static __attribute__ ((noinline)) bool PlayList_Start_ins_LoadPlayList(bool Show
   u32 plsbufpos=0;
   
   {
-    FAT_FILE *pf=Shell_FAT_fopen_Internal(ResumePlayListFilename);
+    // Check first: opening a missing file stops with a fatal path error.
+    FAT_FILE *pf=NULL;
+    if(Shell_FAT_fopen_isExists_Internal(ResumePlayListFilename)==true) pf=Shell_FAT_fopen_Internal(ResumePlayListFilename);
     if(pf==NULL){
       _consolePrint("PlayList_StartPlayList: Resume play list file not found.\n");
       return(false);

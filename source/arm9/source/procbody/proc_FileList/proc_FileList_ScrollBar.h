@@ -289,7 +289,7 @@ static void ScrollBar_MouseIdle(TScrollBar *psb,u32 VsyncCount)
   }
 }
 
-void ScrollBar_Draw_asm_DrawBG_Fixed75per(u16 *pbuf)
+__attribute__((naked,noinline)) void ScrollBar_Draw_asm_DrawBG_Fixed75per(u16 *pbuf)
 {
 	asm volatile (
 	"stmfd sp!,{r4,r5,r6,r7,lr} \n\t"
@@ -358,7 +358,7 @@ void ScrollBar_Draw_asm_DrawBG_Fixed75per(u16 *pbuf)
 	" \n\t"
 	"ldmfd sp!, {r4,r5,r6,r7,pc} \n\t"
 	".ltorg \n\t"
-	:::"memory"
+	
 	);
 }
 

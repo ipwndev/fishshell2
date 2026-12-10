@@ -309,8 +309,6 @@ bool Splash_Update(void)
     if(pScreen[idx].VSyncCount<=VSyncCount) curidx=idx;
   }
   
-  //_consolePrintf("Splash_Update[%d:%d]\n",curidx,VSyncCount);
-  
   if(curidx==LastFrameIndex) return(true);
   
   if(Flags_Betalzss16){

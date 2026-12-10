@@ -139,6 +139,11 @@ typedef struct sTransferRegion6 {
     int IR_readbufsize;
     bool IR_EOF;
     bool IR_flash;
+    // DPG MP2 audio: single-producer (ARM9 thread) / single-consumer (ARM7)
+    // ring buffer in IR_readbuf. Positions only ever increase; the ARM9
+    // writes IR_ringWritePos, the ARM7 writes IR_ringReadPos. No IRQ handshake
+    // is needed, so the ARM7 never waits on the ARM9 for audio data.
+    u32 IR_ringSize,IR_ringWritePos,IR_ringReadPos;
     u64 IR_SyncSamples_SendToARM9;
 
     bool MP2PauseFlag;
@@ -177,37 +182,55 @@ typedef struct sTransferRegion6 {
     bool ARM7_DebugLogFlag;
 	//sound readded.
 	pTransferSound soundData;
+
+    // libnds 2/calico port: addresses that used to travel over the old FIFO API
+    u32 ClickShortAddr,ClickLongAddr;
 } TransferRegion6, * pTransferRegion6;
 
-// copied from libnds_src 1.5.4
-//---------------------------------------------------------------------------------
-typedef struct __TransferRegion {
-//---------------------------------------------------------------------------------
-	vs16 touchX,   touchY;		// TSC X, Y
-	vs16 touchXpx, touchYpx;	// TSC X, Y pixel values
-	vs16 touchZ1,  touchZ2;		// TSC x-panel measurements
-	vu16 buttons;				// X, Y, /PENIRQ buttons
-	time_t	unixTime;
-	struct __bootstub *bootcode;
-} __TransferRegion;
+// ---------------------------------------------------------------------
+// libnds 2 / calico port
+//
+// The old fixed shared block at 0x02FFF000 now belongs to calico, so
+// TransferRegion6 lives in a 4KB page of ARM9 main RAM that the ARM9 maps
+// uncached through a spare MPU region. Its address is handed to the ARM7
+// over a PXI user channel at boot (see ipc6_arm9.cpp / ipc6_arm7.cpp).
+//
+// The ARM7 -> ARM9 "IPC sync IRQ" doorbell is now a PXI message on
+// IPC6_PXI_NOTIFY; the ARM9 handler still dispatches on IPC6->IR.
+// ---------------------------------------------------------------------
 
-// copied from old libnds_src
-
-static inline
-__TransferRegion volatile * getIPC() {
-	return (__TransferRegion volatile *)(0x02fFF000);
-}
-
-#define IPC getIPC()
+#define IPC6_PXI_NOTIFY  PxiChannel_User0
+#define IPC6_PXI_SETUP   PxiChannel_User1
 
 #define IPC_PEN_DOWN BIT(6)
 #define IPC_X BIT(0)
 #define IPC_Y BIT(1)
 #define IPC_LID_CLOSED BIT(7)
-// end of copy
-//////////////////////////////////////////////////////////////////////
 
-#define IPC6 ((TransferRegion6 volatile *)(0x02fFF000+sizeof(__TransferRegion)))
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern TransferRegion6 volatile *g_pIPC6;
+
+#ifdef ARM9
+// Allocates the shared block, maps it uncached and gives it to the ARM7.
+// Must run before anything touches IPC6.
+void ipc6InitARM9(void);
+#endif
+
+#ifdef ARM7
+// Waits for the ARM9 to publish the shared block.
+void ipc6InitARM7(void);
+// Rings the ARM9 (replacement for REG_IPC_SYNC|=IPC_SYNC_IRQ_REQUEST).
+void ipc6NotifyARM9(void);
+#endif
+
+#ifdef __cplusplus
+}
+#endif
+
+#define IPC6 (g_pIPC6)
 
 #endif
 

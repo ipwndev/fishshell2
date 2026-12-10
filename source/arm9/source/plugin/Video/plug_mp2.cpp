@@ -15,7 +15,7 @@
 #include "_dpgfs.h"
 #include "libmpeg2/config.h"
 
-#define ReadBufSize (8*1024)
+#define ReadBufSize (16*1024) // ring buffer, power of two
 
 DATA_IN_MTCM_VAR static bool Initialized=false;
 
@@ -25,15 +25,6 @@ DATA_IN_MTCM_VAR static u64 MoveSample;
 
 #include "plug_mp2_synth_d.h"
 
-static inline void IPCSYNC_Enabled(void)
-{
-  REG_IE|=IRQ_IPC_SYNC;
-}
-
-static inline void IPCSYNC_Disabled(void)
-{
-  REG_IE&=~IRQ_IPC_SYNC;
-}
 
 bool StartMP2(void)
 {
@@ -49,6 +40,9 @@ bool StartMP2(void)
   IPC6->IR_readsize=0;
   IPC6->IR_readbuf=(u8*)safemalloc_chkmem(&MM_DLLDPG,ReadBufSize);
   IPC6->IR_readbufsize=0;
+  IPC6->IR_ringSize=ReadBufSize;
+  IPC6->IR_ringWritePos=0;
+  IPC6->IR_ringReadPos=0;
   IPC6->IR_flash=false;
   IPC6->IR_EOF=false;
   
@@ -66,6 +60,7 @@ void FreeMP2(void)
   
   IPC6->IR_filesize=0;
   IPC6->IR_readsize=0;
+  IPC6->IR_ringSize=0;
   if(IPC6->IR_readbuf!=NULL){
     safefree(&MM_DLLDPG,IPC6->IR_readbuf); IPC6->IR_readbuf=NULL;
   }
@@ -78,56 +73,62 @@ void MP2_SetPosition(double per,u64 smp)
   if(per<0) per=0;
   MoveSample=smp;
   
-  REG_IE&=~IRQ_IPC_SYNC;
-  
   u32 MovePosition=(u32)(DPGFS_Audio_GetSize()*per);
   MovePosition&=~3;
   
   u8 *buf=(u8*)IPC6->IR_readbuf;
   
   DPGFS_Audio_SetOffset(MovePosition);
-  MovePosition=0;
   
-  IPCSYNC_Disabled();
-  u32 ReadSize=DPGFS_Audio_Read32bit(&buf[0],ReadBufSize);
-  IPCSYNC_Enabled();
+  // Restart the ring: the ARM7 is held off by IR_flash until it sees it.
+  IPC6->IR_EOF=false;
+  IPC6->IR_ringWritePos=0;
+  IPC6->IR_ringReadPos=0;
+  
+  u32 ReadSize=DPGFS_Audio_Read32bit(&buf[0],ReadBufSize/2);
+  DCache_CleanRangeOverrun(&buf[0],ReadBufSize/2); // ARM7 reads main RAM directly
   
   if(DPGFS_Audio_GetSize()<=DPGFS_Audio_GetOffset()) IPC6->IR_EOF=true;
   
   IPC6->IR_readbufsize=ReadSize;
+  IPC6->IR_ringWritePos=ReadSize;
   
   IPC6->IR_flash=true;
-  
-  REG_IE|=IRQ_IPC_SYNC;
 }
 
+// Called from the ARM9 main loop (thread context, IRQs on): top up the ring.
 void MP2_LoadReadBuffer(void)
 {
   if(Initialized==false) return;
-  
-  if(IPC6->IR_flash==true) return;
-
-  IPCSYNC_Disabled();
-  
-//  _consolePrintf("fr%d,%d\n",IPC6->IR_readsize,IPC6->IR_readbufsize);
+  if(IPC6->IR_EOF==true) return;
   
   u8 *buf=(u8*)IPC6->IR_readbuf;
-  int ReadSize=ReadBufSize-IPC6->IR_readbufsize;
   
-  ReadSize&=~1;
-  if(ReadSize==0){
-    IPCSYNC_Enabled();
-    return;
+  for(u32 pass=0;pass<2;pass++){ // at most two chunks (before/after wrap)
+    u32 wpos=IPC6->IR_ringWritePos;
+    u32 used=wpos-IPC6->IR_ringReadPos;
+    if(ReadBufSize<=used) return;
+    u32 freesize=ReadBufSize-used;
+    u32 ofs=wpos&(ReadBufSize-1);
+    u32 chunk=ReadBufSize-ofs;
+    if(freesize<chunk) chunk=freesize;
+    chunk&=~3;
+    if(chunk<512) return; // wait until a worthwhile amount is free
+    
+    u32 ReadedSize=DPGFS_Audio_Read32bit(&buf[ofs],chunk);
+    DCache_CleanRangeOverrun(&buf[ofs],chunk);
+    
+    IPC6->IR_readbufsize=used+ReadedSize;
+    IPC6->IR_ringWritePos=wpos+ReadedSize; // publish after the data is in RAM
+    
+    // DPGFS reads stop early at fragment boundaries, so a short read is not
+    // end of file: only the file offset (or a zero-byte read) says that.
+    if((ReadedSize==0)||(DPGFS_Audio_GetSize()<=DPGFS_Audio_GetOffset())){
+      IPC6->IR_EOF=true;
+      return;
+    }
+    if(ReadedSize<chunk) return; // try again next call
   }
-  
-  if(DPGFS_Audio_GetSize()<=DPGFS_Audio_GetOffset()) IPC6->IR_EOF=true;
-  
-  int ReadedSize=DPGFS_Audio_Read32bit(&buf[IPC6->IR_readbufsize],ReadSize);
-  DCache_CleanRangeOverrun(&buf[IPC6->IR_readbufsize],ReadSize);
-  
-  IPC6->IR_readbufsize+=ReadedSize;
-  
-  IPCSYNC_Enabled();
 }
 
 CODE_IN_ITCM_DPG void IRQSYNC_MP2_flash(void)
@@ -137,41 +138,7 @@ CODE_IN_ITCM_DPG void IRQSYNC_MP2_flash(void)
   MoveSample=0;
 }
 
+// The ARM7 now consumes the ring directly; nothing to do on the ARM9 side.
 CODE_IN_ITCM_DPG void IRQSYNC_MP2_fread(void)
 {
-  u8 *buf=(u8*)IPC6->IR_readbuf;
-  int size=IPC6->IR_readsize;
-  int remain=IPC6->IR_readbufsize-size;
-
-//  _consolePrintf("MP2_fread: readsize=%d, readbufsize=%d remain=%d.\n",IPC6->IR_readsize,IPC6->IR_readbufsize,remain);
-
-  if(remain<0){
-    _consolePrintf("MP2_fread: Readed buffer is short! readsize=%d, readbufsize=%d\n",IPC6->IR_readsize,IPC6->IR_readbufsize);
-    while(1);
-  }
-  
-  if(remain!=0){
-    //PrfStart();
-    DCache_CleanRangeOverrun((void*)&buf[size],remain*2);
-    DMA0_SRC = (uint32)&buf[size];
-    DMA0_DEST = (uint32)&buf[0];
-/*
-    if((DMA0_SRC&3)!=0){
-      _consolePrintf("align error. DMA0_SRC=0x%x\n",DMA0_SRC);
-      while(1);
-    }
-    if((DMA0_DEST&3)!=0){
-      _consolePrintf("align error. DMA0_DEST=0x%x\n",DMA0_DEST);
-      while(1);
-    }
-*/
-    DMA0_CR = DMA_ENABLE | DMA_SRC_INC | DMA_DST_INC | DMA_32_BIT | (remain/2);
-    DCache_FlushRangeOverrun((void*)&buf[0],remain*2);
-    //PrfEnd(remain);
-//    while(DMA0_CR & DMA_BUSY);
-  }
-
-  IPC6->IR_readbufsize=remain;
 }
-
-

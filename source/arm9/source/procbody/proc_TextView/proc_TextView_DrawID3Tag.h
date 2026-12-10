@@ -1,5 +1,5 @@
 
-u16* TextView_DrawID3Tag_asm_Fill25per(u16 *pbuf,u32 size)
+__attribute__((naked,noinline)) u16* TextView_DrawID3Tag_asm_Fill25per(u16 *pbuf,u32 size)
 {
 	asm volatile (
 	"stmfd sp!, {r4,r5,r6,lr} \n\t"
@@ -25,10 +25,10 @@ u16* TextView_DrawID3Tag_asm_Fill25per(u16 *pbuf,u32 size)
 	" \n\t"
 	"ldmfd sp!, {r4,r5,r6,pc} \n\t"
 	".ltorg"
-	:::"memory"
+	
 	);
 }
-u16* TextView_DrawID3Tag_asm_Fill50per(u16 *pbuf,u32 size)
+__attribute__((naked,noinline)) u16* TextView_DrawID3Tag_asm_Fill50per(u16 *pbuf,u32 size)
 {
 	asm volatile (
 	"stmfd sp!, {r4,r5,r6,lr} \n\t"
@@ -54,7 +54,7 @@ u16* TextView_DrawID3Tag_asm_Fill50per(u16 *pbuf,u32 size)
 	" \n\t"
 	"ldmfd sp!, {r4,r5,r6,pc} \n\t"
 	".ltorg"
-	:::"memory"
+	
 	);
 }
 

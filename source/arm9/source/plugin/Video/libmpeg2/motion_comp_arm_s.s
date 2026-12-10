@@ -18,7 +18,7 @@
 @ along with this program@ if not, write to the Free Software
 @ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
-.section .ITCM_libglobal_dpg
+.section .itcm.dpg_mc,"ax",%progbits
 	
 @ ----------------------------------------------------------------
 	.global MC_put_o_16_arm

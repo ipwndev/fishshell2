@@ -72,7 +72,7 @@ u32 CglStream::Readu32(void)
   return(data);
 }
 
-void CglStream_ReadBuffer_fastcopy(const void *psrc,void *pdst,u32 size)
+__attribute__((naked,noinline)) void CglStream_ReadBuffer_fastcopy(const void *psrc,void *pdst,u32 size)
 {
 	asm volatile (
 	"psrc .req r0 \n\t"
@@ -103,7 +103,7 @@ void CglStream_ReadBuffer_fastcopy(const void *psrc,void *pdst,u32 size)
 	"copyend: \n\t"
 	"ldmfd sp!, {r4,r5,r6} \n\t"
 	"bx lr       \n\t"
-	:::"memory"
+	
 	);
 }
 

@@ -144,7 +144,7 @@ static inline void FPGA_strpcmPlay()
   TIMER0_CR = TIMER_DIV_1 | TIMER_ENABLE;
   
   TIMER1_DATA = 0x10000 - (RAWPCM_BUF_SIZE/4*2); // バッファサイズの4倍の周波数でポーリングしちゃう。
-  TIMER1_CR = TIMER_CASCADE | TIMER_IRQ_REQ | TIMER_ENABLE;
+  TIMER_CR(1) = TIMER_CASCADE | TIMER_IRQ_REQ | TIMER_ENABLE;
   
   IPC6->strpcmWriteRequest=0;
   
@@ -160,7 +160,7 @@ __attribute__((noinline)) static void FPGA_strpcmStop()
 //  SOUND_CR = 0;
 
   TIMER0_CR = 0;
-  TIMER1_CR = 0;
+  TIMER_CR(1) = 0;
   
   if(pFPGA_ReadBuf!=NULL){
     safefree(pFPGA_ReadBuf); pFPGA_ReadBuf=NULL;
@@ -222,7 +222,7 @@ static void FPGA_InterruptHandler_Timer1(void)
       if(readpos==strpcmSamples){
         IPC6->strpcmWriteRequest=1;
         IPC6->IR=IR_NextSoundData;
-        REG_IPC_SYNC|=IPC_SYNC_IRQ_REQUEST;
+        ipc6NotifyARM9();
         while(IPC6->strpcmWriteRequest!=0);
         
         readpos=0;
